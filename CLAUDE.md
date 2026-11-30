@@ -204,7 +204,7 @@ leur ligne). Contrôlé par `scripts/navigation.e2e.test.mjs` : accueil sans dé
 1366×768 et jusqu'à 320×568 ; les 12 liens de la barre latérale visibles à 1280×720 (marges resserrées
 sous 820 px de haut). La page À propos, sans menu, porte la même rangée avec un « ← Accueil » en tête
 (`components/FollowLinks.astro`, partagé par l'accueil et À propos). Au téléphone, le bouton de pause de
-l'ambiance est en haut à droite de l'accueil (en bas, il recouvrait « Plan de travail » à 320×568) ; un
+l'ambiance est en haut à droite de l'accueil (en bas, il recouvrait « Plan de travail » à 320×568) — seuil en rem (`max-width: 30rem`, L54 : la police réglée à 24 px dans le navigateur met 600 px en page comme 400), en `position: absolute` (il défile avec la page, ainsi que le ciel : fixes, ils couvraient « clans », « faune » au texte agrandi) ; sous 19,5 rem (téléphone, texte agrandi) le contenu commence sous eux. Contrôlé par `scripts/home-pause-text-size.e2e.test.mjs` (390, 600, 1280 px × police 16, 24, 32 px, haut et bas de page) ; un
 texte agrandi (×1,25, espacement WCAG 1.4.12) fait passer un libellé à la ligne dans son lien, jamais
 déborder la rangée.
 

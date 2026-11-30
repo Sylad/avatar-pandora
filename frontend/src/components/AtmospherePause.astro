@@ -113,9 +113,14 @@ const { codex = false } = Astro.props;
 
   /* Téléphone (L20) : en haut à droite, coin vide de l'accueil. En bas à droite, à
      320×568, le bouton recouvrait la fin de « Plan de travail » (36×40 px) : un toucher
-     mettait l'ambiance en pause au lieu d'ouvrir la page. */
-  @media (max-width: 480px) {
+     mettait l'ambiance en pause au lieu d'ouvrir la page. Seuil en rem (L54) : avec la police
+     réglée à 24 px dans le navigateur, une fenêtre de 600 px se met en page comme 400 px, et la
+     pause posée en bas tombait sur « À propos » et « Plan de travail ». */
+  @media (max-width: 30rem) {
     .eywa-atmo-toggle { top: 0.5rem; bottom: auto; right: 0.5rem; }
+    /* Accueil (L54) : en haut de la PAGE, pas de la fenêtre. Avec le texte agrandi l'accueil défile, et un
+       rond fixe recouvrait « clans », « faune » et le logo en passant (focus masqué, WCAG 2.4.11). */
+    .eywa-atmo-toggle:not(.eywa-atmo-toggle--codex) { position: absolute; }
     .eywa-atmo-toggle--beside-audio { right: 3.5rem; }
   }
   /* Codex en mode tiroir (sous 1024 px, revue UX L6 ; ou texte agrandi, L69) : dans la bande du

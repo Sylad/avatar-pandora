@@ -111,6 +111,12 @@ import { CycleBackdrop } from '../components/cinema/CycleBackdrop';
 </script>
 
 <style>
+  /* L54 — texte agrandi au téléphone (gabarit sous 19,5 rem : 390 px avec la police réglée à 24 ou 32 px ; jamais un
+     téléphone de 320 px au réglage normal, qui doit tenir sans défiler) : le contenu dépasse la fenêtre et le logo
+     montait sous la pause et le ciel, posés en haut à droite (0,55 rem + 2,75 rem). Il commence sous eux. */
+  @media (max-width: 19.5rem) {
+    #contenu { padding-top: 3.75rem; }
+  }
   /*
     The cycling images are vivid — the foreground content needs a hint
     of dark veil under it for legibility. A bottom-up gradient does the

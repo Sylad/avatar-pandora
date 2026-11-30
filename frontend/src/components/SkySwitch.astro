@@ -236,8 +236,10 @@ const { codex = false } = Astro.props;
   /* Codex au grand écran (revue UX L35 r1) : le ciel AU-DESSUS de la pause, dans la marge droite.
      Côte à côte, le rond du ciel recouvrait le texte de la 3e carte dans la première vue. */
   /* Téléphone (accueil) : la pause est en haut à droite ; le ciel à sa gauche, panneau dessous. */
-  @media (max-width: 480px) {
+  @media (max-width: 30rem) {
     .sky-switch { top: 0.5rem; bottom: auto; right: 3.5rem; }
+    /* Accueil (L54) : en haut de la page, il défile avec elle comme la pause (le panneau reste fixe). */
+    .sky-switch:not(.sky-switch--codex) { position: absolute; }
     .sky-switch__panel { top: 3.5rem; bottom: auto; right: var(--gap); max-height: calc(100dvh - 3.5rem - var(--gap)); }
   }
   /* Codex en mode tiroir (sous 1024 px, ou texte agrandi : L69) : dans la bande du haut, à gauche
@@ -254,7 +256,7 @@ const { codex = false } = Astro.props;
   /* Mouvement réduit : la pause n'est pas rendue, le ciel prend sa place. */
   @media (prefers-reduced-motion: reduce) {
     .sky-switch { right: 1rem; }
-    @media (max-width: 480px) { .sky-switch { right: 0.5rem; } }
+    @media (max-width: 30rem) { .sky-switch { right: 0.5rem; } }
     .sky-switch--codex { right: 4.1rem; }
     @media (min-width: 64rem) {
       @container eywa-codex (min-width: 44em) {
