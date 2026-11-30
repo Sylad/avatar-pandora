@@ -635,6 +635,8 @@ lots:
     visible: true
     created: 2026-11-01
     started: 2026-11-30
+    review: { date: 2026-11-30, verdict: "conforme — revue de code Sonnet : seuils 30rem (pause, ciel, audio), 64rem dans Sidebar et MetaHeader, eyebrow déjà en rem ; test 12/12 mesure les chevauchements 390/600/1280 × 16/24/32 px sans masquer de défaut", commit: 2bcb39eb3df6b9b911c94ea6b7d073c09990e719 }
+    ux: { date: 2026-11-30, verdict: "non conforme — ux-reviewer (tmp/lead/ux-L54.md, captures tmp/ux-L54/) : à 320 px, police 16 px, la pause (268-311 × 9-53) et le ciel (215-259 × 9-53) recouvrent le logo (18-303 × 36-117) de 17 px ; le seuil 19,5rem vaut 341 px avec une racine à 17,5 px et le contenu ne descend pas. 17 autres cas sans chevauchement. À corriger demain, et ajouter 320 px au test du lot" }
   - id: L55
     title: "Entrée Nouveautés de L22 : retirer le second paragraphe qui annonce le lien « Aller au contenu » déjà annoncé par L13"
     status: todo
