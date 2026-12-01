@@ -630,7 +630,7 @@ lots:
   - id: L54
     title: "Texte agrandi, suites de L22 : bouton pause de l'accueil au seuil 30rem au lieu de 480px (à 24 px sur 600 px il chevauche « À propos » et « Plan de travail », à 24-32 px sur 390 px il recouvre le logo) ; sur-titre .meta-eyebrow (MetaHeader.astro:40) en rem ; seuils 1023.98px restants (Sidebar.astro:118, MetaHeader.astro:51) en rem"
     public: "Texte agrandi : bouton pause et sur-titres qui suivent la taille réglée"
-    status: doing
+    status: done
     estimate: 0.25
     visible: true
     created: 2026-11-01
@@ -639,6 +639,7 @@ lots:
     ux: { date: 2026-12-01, verdict: "conforme : 0 majeur, 1 mineur antérieur au lot (844×390 police 24 px) — rapport tmp/lead/ux-L54.md" }
     tasks:
       - { id: t1, title: "844×390 police 24 px : ciel et pause fixes couvrent « mémoire vivante » au repos (30 rem = 787 px, ronds en bas à droite) ; antérieur à L54, mineur — rapport tmp/lead/ux-L54.md", status: todo }
+    finished: 2026-12-01
   - id: L55
     title: "Entrée Nouveautés de L22 : retirer le second paragraphe qui annonce le lien « Aller au contenu » déjà annoncé par L13"
     status: todo
