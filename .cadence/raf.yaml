@@ -643,10 +643,12 @@ lots:
     finished: 2026-12-01
   - id: L55
     title: "Entrée Nouveautés de L22 : retirer le second paragraphe qui annonce le lien « Aller au contenu » déjà annoncé par L13"
-    status: doing
+    status: done
     estimate: 0.05
     created: 2026-11-01
     started: 2026-12-01
+    review: { date: 2026-12-01, verdict: "conforme lead 01-12 : correction rétablit la phrase (docs/nouveautes/…:12), seul changement de texte ; revue précédente conforme", commit: f7fd815d23a346f4630b7fbc7491a90456e58489 }
+    finished: 2026-12-01
   - id: L56
     title: "Titre de fiche coupé en milieu de mot avec une barre de défilement classique (QA du 01-11 après L22) : /pandora/bioluminescent-night/ affiche « bioluminescent/e » à 320 et 390 px quand la fenêtre a une barre de défilement (clientWidth 305 / 375) ; sur téléphone (barre superposée) rien n'est coupé. Cause : .entry-title (global.css:127) calcule sa taille en vw, qui inclut la largeur de la barre ; viser la largeur réellement disponible (unités de conteneur cqi ou marge pour la barre) ; étendre le test « aucun mot coupé » au cas avec barre de défilement"
     public: Titres des fiches entiers aussi sur un petit écran d'ordinateur
