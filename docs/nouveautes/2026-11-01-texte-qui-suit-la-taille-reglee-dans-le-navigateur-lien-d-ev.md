@@ -8,5 +8,3 @@ captures: [{ file: captures/L22-texte-agrandi-390.png, alt: "La page Pandora sur
 # nocapture: raison, quand une capture n'a pas de sens
 ---
 Le texte du site suit maintenant la taille de police réglée dans ton navigateur : si tu l'as agrandie, toutes les pages (accueil, À propos, codex, Vidéos, Nouveautés, Plan de travail) s'agrandissent avec elle. Avec le réglage par défaut, rien ne change à l'écran.
-
-Au clavier, le premier appui sur Tab affiche « Aller au contenu » avant la barre latérale ; Entrée t'amène au contenu. Au téléphone, le bouton menu reste dans une bande en haut de l'écran : le texte qui défile passe dessous, il n'est plus coupé en fin de ligne.
