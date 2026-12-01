@@ -48,7 +48,7 @@ import { CycleBackdrop } from '../components/cinema/CycleBackdrop';
       Un codex visuel de Pandora — la lune, ses <a href="/clans/" class="eywa-link">clans</a>,
       sa <a href="/bestiaire/" class="eywa-link">faune</a>, sa <a href="/langue/" class="eywa-link">langue</a>.
     </p>
-    <div class="mt-12 max-[399px]:mt-6 flex flex-wrap gap-4 max-[399px]:gap-3 justify-center">
+    <div class="landing-actions mt-12 max-[399px]:mt-6 flex flex-wrap gap-4 max-[399px]:gap-3 justify-center">
       <a href="/pandora/intro/"
          class="px-6 py-3 rounded border border-eywa-bio-primary text-eywa-bio-primary hover:shadow-glow-bio transition-shadow backdrop-blur-sm bg-eywa-bg/30">
         Explorer le codex
@@ -111,11 +111,18 @@ import { CycleBackdrop } from '../components/cinema/CycleBackdrop';
 </script>
 
 <style>
-  /* L54 — texte agrandi au téléphone (gabarit sous 19,5 rem : 390 px avec la police réglée à 24 ou 32 px ; jamais un
-     téléphone de 320 px au réglage normal, qui doit tenir sans défiler) : le contenu dépasse la fenêtre et le logo
-     montait sous la pause et le ciel, posés en haut à droite (0,55 rem + 2,75 rem). Il commence sous eux. */
-  @media (max-width: 19.5rem) {
-    #contenu { padding-top: 3.75rem; }
+  /* L54 — au téléphone (gabarit sous 30 rem), la pause et le ciel sont posés en haut à droite (0,5 rem + 2,5 rem) ;
+     sous 400 px le contenu n'a que 2 rem de marge haute (py-8) et le logo, presque aussi large que l'écran, montait
+     sous eux : 17 px de recouvrement à 320 px au réglage normal (revue UX L54 du 01-12). Il commence sous eux, à
+     toute taille de police : l'ancien seuil de 19,5 rem ne s'allumait pas à 320 px avec la police à 16 px. */
+  @media (max-width: 30rem) and (max-width: 399px) {
+    #contenu { padding-top: 3.5rem; }
+  }
+  /* 320×568 (et autres petits écrans bas) : l'accueil tient sans défiler (navigation.e2e) ; les 26 px pris par la
+     marge haute sont rendus par les écarts entre blocs (1 rem → 0,75 ; 1,5 → 1) et la marge basse (ci-dessous). */
+  @media (max-width: 30rem) and (max-width: 399px) and (max-height: 600px) {
+    .landing-eywa-def, .landing-tagline { margin-top: 0.75rem; }
+    .landing-actions { margin-top: 1rem; }
   }
   /*
     The cycling images are vivid — the foreground content needs a hint
@@ -206,6 +213,11 @@ import { CycleBackdrop } from '../components/cinema/CycleBackdrop';
   @media (max-width: 399px) and (max-height: 600px) {
     main {
       padding-bottom: 1rem;
+    }
+  }
+  @media (max-width: 30rem) and (max-width: 399px) and (max-height: 600px) {
+    main {
+      padding-bottom: 0.5rem;
     }
   }
 

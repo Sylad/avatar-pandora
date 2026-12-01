@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setupBrowser, nextFrames } from './lib/e2e-dist.mjs';
 
-const WIDTHS = [[390, 844], [600, 900], [1280, 800]];
+const WIDTHS = [[360, 640], [390, 844], [600, 900], [1280, 800]];
 const FONTS = [16, 24, 32];
 
 async function pageAt(env, width, height, px) {
@@ -60,6 +60,49 @@ for (const [width, height] of WIDTHS) {
       }
     });
   }
+}
+
+// Revue UX L54 du 01-12 : à 320 px, police du navigateur à 16 px (racine de la page à 17,5 px, global.css 109,375 %),
+// la pause (268-311 × 9-53) et le ciel (215-259 × 9-53) recouvraient le logo (18-303 × 36-117) de 17 px : l'ancien seuil
+// de 19,5 rem ne s'allumait pas. Racine de la page à 16 et 17,5 px, police du navigateur à 16, 17 et 18 px ; l'accueil
+// tient toujours sans défiler à 320×568 au réglage normal.
+const ROOTS_320 = [
+  { label: 'racine 16 px', browser: 16, root: '16px' },
+  { label: 'racine 17,5 px', browser: 16, root: null },
+  { label: 'police 17 px', browser: 17, root: null },
+  { label: 'police 18 px', browser: 18, root: null },
+];
+for (const { label, browser, root } of ROOTS_320) {
+  test(`accueil @320×568, ${label} : pause et ciel sans intersection avec le logo`, { timeout: 120_000 }, async (t) => {
+    const env = await setupBrowser(t);
+    if (!env) return;
+    const page = await pageAt(env, 320, 568, browser);
+    if (root) await page.addInitScript((size) => {
+      document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = size; });
+    }, root);
+    await page.goto(env.base + '/', { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    await nextFrames(page);
+    const r = await page.evaluate(() => {
+      const box = (el) => { const b = el.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom }; };
+      const logo = document.querySelector('#contenu h1 svg');
+      const rounds = [document.querySelector('#eywa-atmo-toggle'), document.querySelector('.sky-switch__toggle, .sky-switch > button')];
+      return {
+        root: getComputedStyle(document.documentElement).fontSize,
+        logo: logo && box(logo),
+        rounds: rounds.filter(Boolean).map((el) => ({ name: el.id || el.className, ...box(el) })),
+        scroll: document.documentElement.scrollHeight - document.documentElement.clientHeight,
+      };
+    });
+    if (root) assert.equal(r.root, root, 'racine de la page');
+    assert.ok(r.logo, 'logo introuvable');
+    assert.equal(r.rounds.length, 2, 'pause ou ciel introuvable');
+    const meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    for (const round of r.rounds) {
+      assert.ok(!meet(round, r.logo), `${round.name} (${round.left}-${round.right} × ${round.top}-${round.bottom}) ∩ logo (${r.logo.left}-${r.logo.right} × ${r.logo.top}-${r.logo.bottom})`);
+    }
+    if (browser === 16 && !root) assert.ok(r.scroll <= 0, `320×568 au réglage normal : ${r.scroll} px de défilement`);
+  });
 }
 
 test('sur-titre des pages méta : il suit la taille réglée dans le navigateur', { timeout: 120_000 }, async (t) => {
