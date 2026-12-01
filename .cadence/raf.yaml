@@ -645,6 +645,7 @@ lots:
     title: "Entrée Nouveautés de L22 : retirer le second paragraphe qui annonce le lien « Aller au contenu » déjà annoncé par L13"
     status: done
     estimate: 0.05
+    delivered: { date: 2026-12-01, sha: 4baaa1323f8eb0c7dcf0e5f514a8960d569f2821 }
     created: 2026-11-01
     started: 2026-12-01
     review: { date: 2026-12-01, verdict: "conforme lead 01-12 : correction rétablit la phrase (docs/nouveautes/…:12), seul changement de texte ; revue précédente conforme", commit: f7fd815d23a346f4630b7fbc7491a90456e58489 }
