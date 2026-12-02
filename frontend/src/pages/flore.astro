@@ -8,7 +8,7 @@ import SectionCredit from '../components/SectionCredit.astro';
 const entries = await getCollection('flore');
 entries.sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
 ---
-<CodexLayout title="Flore — Eywa" current="flore">
+<CodexLayout title="Flore — Eywa" current="flore" description="La flore de Pandora : Hometree, l'Arbre des Âmes et les plantes sacrées, reliés par des racines sur des milliers de kilomètres.">
   <SectionHero
     roman="IV"
     label="Flore"

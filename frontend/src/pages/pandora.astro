@@ -8,7 +8,7 @@ import SectionCredit from '../components/SectionCredit.astro';
 const entries = await getCollection('pandora');
 entries.sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
 ---
-<CodexLayout title="Pandora — Eywa" current="pandora">
+<CodexLayout title="Pandora — Eywa" current="pandora" description="Pandora, la lune jungle d'Alpha Centauri A : ses forêts, ses montagnes flottantes, ses océans et Eywa, la conscience-réseau qui relie tout le vivant.">
   <SectionHero
     roman="I"
     label="Pandora"

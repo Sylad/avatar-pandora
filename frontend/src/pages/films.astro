@@ -8,7 +8,7 @@ import SectionCredit from '../components/SectionCredit.astro';
 const entries = await getCollection('films');
 entries.sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
 ---
-<CodexLayout title="Les films — Eywa" current="films">
+<CodexLayout title="Les films — Eywa" current="films" description="Les films Avatar, de 2009 à 2025 : trois œuvres de James Cameron et vingt-cinq ans de Pandora, l'évolution d'une vision.">
   <SectionHero
     roman="VII"
     label="Les films"

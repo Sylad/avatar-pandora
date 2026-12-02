@@ -8,7 +8,7 @@ import SectionCredit from '../components/SectionCredit.astro';
 const entries = await getCollection('bestiaire');
 entries.sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
 ---
-<CodexLayout title="Bestiaire — Eywa" current="bestiaire">
+<CodexLayout title="Bestiaire — Eywa" current="bestiaire" description="Le bestiaire de Pandora : ikran, toruk, thanator, tulkun et les autres créatures de la lune, sublimes et létales, fiche par fiche.">
   <SectionHero
     roman="III"
     label="Bestiaire"

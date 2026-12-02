@@ -20,7 +20,7 @@ const html = entry.rendered?.html;
 if (html === undefined) throw new Error(`fiche ${entry.id} sans HTML rendu`);
 
 ---
-<CodexLayout title={`${entry.data.title} — Eywa`} current="bestiaire">
+<CodexLayout title={`${entry.data.title} — Eywa`} description={entry.data.summary} current="bestiaire">
   <article class="reading-veil max-w-3xl mx-auto">
     <EntryCover cover={entry.data.cover} coverAlt={entry.data.coverAlt} coverCredit={entry.data.coverCredit} pandorapedia={entry.data.pandorapedia} water={entry.data.water} title={entry.data.title} section="Bestiaire" />
     <h1 class="entry-title font-display text-eywa-bio-primary mb-3" aria-label={entry.data.title}><TitleText text={entry.data.title} dual /></h1>

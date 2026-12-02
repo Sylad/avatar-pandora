@@ -8,9 +8,11 @@ import { CodexAmbient } from '../components/cinema/CodexAmbient';
 
 interface Props {
   title: string;
+  /** L62 : description propre à la page (meta description et og:description). */
+  description: string;
   current?: string;
 }
-const { title, current } = Astro.props;
+const { title, description, current } = Astro.props;
 
 const AMBIENTS: Record<string, { colorA: string; colorB: string; density: number; size: number }> = {
   pandora: { colorA: '#5fffe6', colorB: '#7fff8f', density: 0.34, size: 5.2 },
@@ -25,7 +27,7 @@ const AMBIENTS: Record<string, { colorA: string; colorB: string; density: number
 };
 const ambient = AMBIENTS[current ?? ''] ?? AMBIENTS.pandora;
 ---
-<BaseLayout title={title}>
+<BaseLayout title={title} description={description}>
   <!-- L69 : conteneur du gabarit. Barre latérale ou tiroir se décide sur sa largeur EN EM (texte
        agrandi compris, même par la seule taille de police de la page), pas seulement en rem du réglage
        initial comme une media query : à 1024 px texte 200 %, la barre de 20 rem ne laissait que 37 %

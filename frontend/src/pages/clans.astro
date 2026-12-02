@@ -8,7 +8,7 @@ import SectionCredit from '../components/SectionCredit.astro';
 const entries = await getCollection('clans');
 entries.sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
 ---
-<CodexLayout title="Clans Na'vi — Eywa" current="clans">
+<CodexLayout title="Clans Na'vi — Eywa" current="clans" description="Les clans Na'vi de Pandora, des Omatikaya de la forêt aux Metkayina du récif et au clan des Cendres : chacun tisse à sa façon son lien à Eywa.">
   <SectionHero
     roman="II"
     label="Clans Na'vi"

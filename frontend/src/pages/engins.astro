@@ -8,7 +8,7 @@ import SectionCredit from '../components/SectionCredit.astro';
 const entries = await getCollection('engins');
 entries.sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
 ---
-<CodexLayout title="Engins — Eywa" current="engins">
+<CodexLayout title="Engins — Eywa" current="engins" description="Les engins de la RDA sur Pandora : vaisseaux interstellaires, exosquelettes blindés, hélicoptères et sous-marins de l'arsenal humain.">
   <SectionHero
     roman="VIII"
     label="Engins"

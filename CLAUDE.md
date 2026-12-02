@@ -151,6 +151,10 @@ Cache (L82) : le HTML n'a AUCUNE règle `Cache-Control` dans `frontend/public/_h
 must-revalidate`) ; jamais de `Cache-Control` sur `/*` (Pages concatène les valeurs des règles) ni sur un dossier qui porte des
 pages (l'ancienne règle d'images `/films/*` servait `/films/…/` 30 jours). `_astro/*` un an `immutable`, `/illustrations/*` un
 jour (noms non versionnés). Contrôlé par `scripts/cache-headers.test.mjs` ; après livraison, `curl -I` d'une page `/films/…/`.
+Descriptions (L62) : chaque page passe sa propre `description` (obligatoire dans `BaseLayout` et `CodexLayout`, aucun repli commun) ;
+fiches = leur `summary`, index, méta et 404 = texte dédié ; `lib/meta-description.ts` la coupe à 160 caractères sur un mot entier
+(« … », jamais après un petit mot de liaison), reprise telle quelle par `og:description` (avec `og:title`). Contrôlé par
+`scripts/meta-description.test.mjs` (aucun doublon, ≤ 160, cohérente avec le résumé ou le titre).
 `EYWA_E2E_SHOTS=<dossier>` enregistre des captures de /nouveautes/ à 1440, 390 et 320 px.
 
 ⚠ ClientRouter : un script `is:inline` identique sur toutes les pages ne s'exécute qu'au premier

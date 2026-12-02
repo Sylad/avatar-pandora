@@ -8,7 +8,7 @@ import SectionCredit from '../components/SectionCredit.astro';
 const entries = await getCollection('personnages');
 entries.sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
 ---
-<CodexLayout title="Personnages — Eywa" current="personnages">
+<CodexLayout title="Personnages — Eywa" current="personnages" description="Les personnages de la saga Avatar : Jake, Neytiri, Quaritch, leurs enfants et leurs alliés, des destins croisés sur trois films.">
   <SectionHero
     roman="V"
     label="Personnages"
