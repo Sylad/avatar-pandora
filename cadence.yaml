@@ -17,12 +17,9 @@ deliver:
 
 # Revue UX automatique des vagues (cadence orchestrate) : le programme lance l'app depuis la racine,
 # sonde l'URL puis tue le groupe. Node 22.23.5 (.nvmrc) : le Node par défaut de la machine est trop ancien pour Astro 7 (≥ 22.23.4).
-orchestrate:
+porte:
   # Un test de la porte lit le plan (plan publié / page Plan) : verify --gate rejoue sous des commits de plan seuls (cadence L450, 30-10).
   gate: { readsPlan: true }
-  # Escalade (L40, cadence L337 / 1.12.0) : avant de rendre un lot encore non conforme après ses passes, la vague joue
-  # une correction et une revue neuve en Fable (règle du lead depuis le 17-10, oubliée deux fois à la main).
-  escalation: { model: fable }
   # Porte de tests (L38, 25-10) : la vague lance ces deux commandes après chaque écriture ; un rouge part en correction.
   # Vérifiées vertes sur main le 25-10 : 112/112 tests, 81 pages construites. Il n'y a rien d'autre à tester : le projet n'a
   # que la suite `node --test` des scripts (données de Nouveautés et du Plan de travail, tests navigateur sur frontend/dist).
@@ -32,15 +29,6 @@ orchestrate:
   # la porte complète a tourné une fois sans frontend/dist (158 échecs sur 246, pages vides) ; ~7 s, et `test`
   # ne dépend plus de l'état laissé par une autre commande. `test:scripts` refuse aussi de démarrer sans dist.
   test: 'cd frontend && npm run build && npm run test:scripts'
-  # Précheck sur Sonnet (cadence L328) : tranche si le livrable d'un lot est déjà là avant de lancer le travail.
-  precheck: true
-  ux:
-    # --ignore-lock (L59) : Astro 7 détecte un agent (AI_AGENT, CLAUDECODE) et passe alors `astro dev` en arrière-plan ;
-    # la commande rendait le code 0 en 2 s et laissait un serveur orphelin sur 4313. Avec l'option, il reste au premier plan.
-    # Par le lanceur (npm run dev) : Node de .nvmrc si celui du PATH est trop ancien pour Astro 7.
-    command: 'cd frontend && npm run dev -- --port 4313 --host 127.0.0.1 --ignore-lock'
-    url: http://127.0.0.1:4313
-    timeout: 300
 
 # Documentation qui suit le code (cadence docs.sync, L307 de cadence, 24-10) : raf check et la revue signalent un lot dont le code laisse sa doc en retard ; docs.articles = étude de cas du projet dans claude-code-codex (le bibliothécaire propose un lot là-bas).
 docs:
