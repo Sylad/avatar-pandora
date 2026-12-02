@@ -173,3 +173,38 @@ test('R8 — expectations.md décrit /plan-de-travail/ (titre, h1, trois section
     assert.match(html, new RegExp(`<h2 id="plan-[a-z-]+"[^>]*>${titre}`), `h2 « ${titre} »`);
   }
 });
+
+// L85 — depuis L23, /langue/ a 6 h2 et 26 mots Na'vi ; la QA de 125e205 attendait encore 5 et 20. Les h2 écrits dans
+// l'attendu sont comparés à la page construite ; les nombres qui grandissent avec le contenu sont écrits « au moins N »
+// et rapportés à la source de la page, pour qu'un mot ajouté ne casse ni l'attendu ni ce test.
+const LANGUE_SRC = fileURLToPath(new URL('../frontend/src/pages/langue.astro', import.meta.url));
+const decode = (s) => s.replaceAll('&amp;', '&').replaceAll('&#39;', "'");
+
+test('R9 — expectations.md décrit /langue/ telle qu\'elle est construite : h2 dans l\'ordre, mots Na\'vi et lignes du lexique liés à la source', (t) => {
+  const bloc = section(readFileSync(DOC, 'utf8'), '/langue/');
+  assert.match(bloc, /^- (shows|never): /m, 'section « ## /langue/ » absente ou sans attendu');
+  const ligneH2 = bloc.match(/^- shows: .*`h2` dans l'ordre[^:]*: ([^\n]*?)(?: — |\n|$)/m);
+  assert.ok(ligneH2, 'ligne des h2 dans l\'ordre absente');
+  const h2Attendus = ligneH2[1].split(' ; ').map((s) => s.trim());
+  const plancherMots = Number(bloc.match(/`\[lang="art-x-navi"\]`, au moins (\d+)/)?.[1]);
+  const plancherLignes = Number(bloc.match(/au moins (\d+) lignes dans `tbody`/)?.[1]);
+  assert.ok(plancherMots > 0, 'plancher « au moins N » des mots Na\'vi absent');
+  assert.ok(plancherLignes > 0, 'plancher « au moins N » des lignes du lexique absent');
+  assert.doesNotMatch(bloc, /cinq `h2`|, 20 en tout/, 'anciens attendus d\'avant L23');
+
+  const src = readFileSync(LANGUE_SRC, 'utf8');
+  const motsSource = [...src.matchAll(/lang="art-x-navi"/g)].length;
+  const lignesSource = [...src.match(/<tbody[\s\S]*?<\/tbody>/)[0].matchAll(/<tr[ >]/g)].length;
+  assert.ok(motsSource >= plancherMots, `source : ${motsSource} mots balisés, attendu au moins ${plancherMots}`);
+  assert.ok(lignesSource >= plancherLignes, `source : ${lignesSource} lignes, attendu au moins ${plancherLignes}`);
+
+  if (!existsSync(dist('langue'))) return t.skip('frontend/dist absent : lancer le build');
+  const html = readFileSync(dist('langue'), 'utf8');
+  const h2 = [...html.matchAll(/<h2[^>]*aria-label="([^"]*)"/g)].map((m) => decode(m[1]));
+  assert.deepEqual(h2, h2Attendus, 'h2 de la page construite = ceux de l\'attendu, dans l\'ordre');
+  assert.equal(h2.at(-1), 'Pour aller plus loin');
+  assert.equal([...html.matchAll(/lang="art-x-navi"/g)].length, motsSource, 'mots balisés : page construite = source');
+  const tbody = html.match(/<tbody[\s\S]*?<\/tbody>/)?.[0] ?? '';
+  assert.equal([...tbody.matchAll(/<tr[ >]/g)].length, lignesSource, 'lignes du lexique : page construite = source');
+  assert.deepEqual([...new Set([...html.matchAll(/ lang="([^"]*)"/g)].map((m) => m[1]))].sort(), ['art-x-navi', 'fr']);
+});
