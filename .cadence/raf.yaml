@@ -261,11 +261,12 @@ lots:
   - id: L23
     title: "Veille et enrichissement du contenu (consigne Sylvain 02-10 : « Eywa est un peu vide en ce moment ») : rechercher des informations à jour sur l'univers (films sortis et à venir, clans, faune, flore, langue), articles et actualités, les rédiger avec leurs sources vérifiées en ligne, compléter les fiches les plus pauvres d'abord ; images seulement si libres de droits ou créées pour le site ; puis fixer un rythme de mise à jour régulier (revue du contenu, date de dernière mise à jour visible)"
     public: "Un codex plus riche : nouvelles fiches, actualités et mises à jour régulières"
-    status: todo
+    status: doing
     estimate: 1
     visible: true
     created: 2026-10-02
     review: { date: 2026-12-02, verdict: "non conforme : 3 majeurs (contradiction ash-people, README en retard, Sanchini hors PERSON_NAMES) + sources citées sans adresse — tmp/lead/revue-avatar-L23.md", commit: 1d8e8fc12646817f6fd950a2bdcebc9f6828f179 }
+    started: 2026-12-02
   - id: L24
     title: "Nettoyage récurrent des fichiers de travail devenus inutiles (consigne Sylvain 02-10) : dossier tmp partagé (captures, scripts de mesure, builds de démonstration), documents périmés (specs et plans de lots livrés, audits dépassés), scripts jetables, captures non référencées, dépendances et fichiers générés orphelins — lister avant de supprimer, ne rien effacer hors tmp sans l'avoir regardé, garder ce que les Nouveautés ou la doc référencent ; à refaire à chaque clôture de vague, rouvrir ce lot ou en créer un nouveau"
     status: done
