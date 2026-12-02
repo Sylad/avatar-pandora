@@ -11,6 +11,12 @@ import { nextFrames, setupBrowser } from './lib/e2e-dist.mjs';
 // Délai lever du doigt ou du bouton → départ de la navigation par le ClientRouter : l'ancien chemin attendait 1 500 ms (minuterie) puis
 // rechargeait la page, sans ClientRouter.
 const MAX_NAV_MS = 1000;
+// Délai départ → nouvelle adresse (L66/t1) : chargement de la fiche, préparation et capture de la transition de vue. Mesuré
+// de 100 à 450 ms à vide, jusqu'à 940 ms sous charge 150 sur 20 cœurs. Une attente ajoutée pendant la préparation
+// (mutation M6 : `loader` retardé de 1,5 s dans `astro:before-preparation`) n'avance pas `depart`, et arrivait à
+// 1 620–1 880 ms à vide : une borne à 2 000 ms ne la voyait pas. Borne stricte à 1 500 ms : une telle attente de 1,5 s
+// échoue quelle que soit la charge.
+const MAX_LOAD_MS = 1500;
 
 async function openCodex(env, { width, height, touch }) {
   const context = await env.browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
@@ -31,9 +37,9 @@ async function openCodex(env, { width, height, touch }) {
 // - `adresse` : il change l'adresse (`history.pushState`).
 // La borne MAX_NAV_MS porte sur `lever → depart` : c'est là que l'ancien chemin attendait (minuterie de 1,5 s puis
 // `location.assign`, sans ClientRouter : `depart` n'arrive jamais) et là qu'un retard ajouté par la carte se verrait.
-// `depart → adresse` (chargement de la fiche, préparation, capture de l'image d'avant par la transition de vue) ne
-// dépend pas de la carte et suit la charge de la machine (L66 : jusqu'à 940 ms sous charge 150 sur 20 cœurs, contre
-// 150 à 450 ms à vide) : il est exigé (l'adresse change, par le ClientRouter, sans rechargement) et rapporté, pas borné.
+// `depart → adresse` (chargement de la fiche, préparation, capture de l'image d'avant par la transition de vue) suit la
+// charge de la machine (L66 : jusqu'à 940 ms sous charge 150 sur 20 cœurs, contre 150 à 450 ms à vide) : il a sa propre
+// borne, plus large, MAX_LOAD_MS (L66/t1), pour qu'une attente glissée dans la préparation ne passe pas.
 // Bonne fiche (L66) : la page d'arrivée porte le titre de la carte touchée ; une carte qui pointe vers une autre fiche
 // ou vers une adresse morte (404) échoue, même si le ClientRouter suit son lien.
 async function measureNav(env, opts) {
@@ -65,16 +71,20 @@ async function measureNav(env, opts) {
   }));
   await context.close();
   const ms = (a, b) => Math.round(nav?.[b] - nav?.[a]);
-  return { href, title, h1, kept, start: ms('lever', 'depart'), url: ms('lever', 'adresse'), gap: ms('geste', 'lever') };
+  return {
+    href, title, h1, kept,
+    start: ms('lever', 'depart'), url: ms('lever', 'adresse'), load: ms('depart', 'adresse'), gap: ms('geste', 'lever'),
+  };
 }
 
-function checkNav(st, geste, { href, title, h1, kept, start, url, gap }) {
-  st.diagnostic(`${geste} → ${href} : ClientRouter parti à ${start} ms, adresse à ${url} ms du lever (appui → lever ${gap} ms), horloge de la page`);
+function checkNav(st, geste, { href, title, h1, kept, start, url, load, gap }) {
+  st.diagnostic(`${geste} → ${href} : ClientRouter parti à ${start} ms, adresse à ${url} ms du lever (départ → adresse ${load} ms, appui → lever ${gap} ms), horloge de la page`);
   assert.match(href ?? '', /^\/bestiaire\/[a-z0-9-]+\/$/, `lien de la carte inattendu : ${href}`);
   assert.ok(kept, 'page rechargée : la navigation ne passe pas par le ClientRouter');
   assert.ok(Number.isFinite(start), `${geste} : le ClientRouter n'a pas pris la navigation`);
   assert.ok(start < MAX_NAV_MS, `${geste} → départ de la navigation en ${start} ms (attendu < ${MAX_NAV_MS})`);
   assert.ok(Number.isFinite(url) && url >= start, `${geste} : adresse jamais changée par le ClientRouter`);
+  assert.ok(load < MAX_LOAD_MS, `${geste} : départ de la navigation → adresse de la fiche en ${load} ms (attendu < ${MAX_LOAD_MS})`);
   assert.equal(h1, title, `${geste} : la fiche ouverte n'est pas celle de la carte`);
 }
 
