@@ -766,12 +766,14 @@ lots:
     finished: 2026-11-20
   - id: L66
     title: "Test e2e entry-card-tap instable sous charge (clic → navigation > 1000 ms) : 3/3 en échec sur main le 20-11 pendant la revue de L32 (tmp/revue-L32.md) ; le rendre fiable sans affaiblir ce qu'il vérifie"
-    status: todo
+    status: done
     estimate: 1
     created: 2026-11-20
-    review: { date: 2026-12-02, verdict: "non conforme : 1 majeur — la borne de 1 000 ms porte sur lever → départ du ClientRouter ; une attente de 1,5 s dans astro:before-preparation passe (mutation M6). Critères 20/20 sous charge, échec si lien cassé, pas de retry : tenus. Rapport tmp/lead/revue-L66.md", commit: null }
+    review: { date: 2026-12-02, verdict: "conforme (2e revue) : M6 rouge 3/3 à 1,5 s (borne stricte, indépendante de la charge), M1-M4 rouges, 2×20 passes vertes 4 en parallèle à charge 33-45 et 88-94 (pire 1 018 ms, 482 ms sous la borne) ; pas de retry ni clic forcé. Note : 1,2 s passe 4/5, borne plus serrée = instabilité. tmp/lead/revue-L66-2.md", commit: 338054d4601bfb50e958d06d3a46f18feac1ffe2 }
     tasks:
       - { id: t1, title: "entry-card-tap : borner aussi départ → adresse (≈ 2 000 ms) — une attente de 1,5 s dans astro:before-preparation passe aujourd'hui (mutation M6 de la revue, tmp/lead/revue-L66.md)", status: done }
+    started: 2026-12-02
+    finished: 2026-12-02
   - id: L67
     title: "Menu du codex : les particules du fond passent sous la barre latérale transparente et font tomber les liens jusqu'à 1,0:1 (WCAG 1.4.3), déjà en prod — 10 libellés sur 13 sous 4,5:1 sans mousse (tmp/ux-L32-r2.md, hors lot b)"
     status: done
