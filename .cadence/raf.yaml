@@ -958,11 +958,13 @@ lots:
     created: 2026-12-02
   - id: L85
     title: "Attendus QA de /langue/ à jour : 6 h2 et 26 mots Na'vi depuis L23 (QA 125e205 : attendus à 5 et 20)"
-    status: doing
+    status: done
     estimate: 1
     quickwin: true
     created: 2026-12-02
     started: 2026-12-02
+    review: { date: 2026-12-02, verdict: "conforme (relu par le lead) — attendus /langue/ à 6 h2 et au moins 26 mots, planchers liés à la source, R9 compare h2 et comptes à la page construite", commit: 221c0a582ce9e5a186a3950cf7752d5d5033dce0 }
+    finished: 2026-12-02
   - id: L86
     title: "D-3 : légende de source sous les images de tipani, anurai, atmosphere et bioluminescent-night (QA 125e205 : image sans crédit)"
     status: todo
