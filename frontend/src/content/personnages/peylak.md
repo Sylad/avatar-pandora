@@ -26,4 +26,4 @@ Le convoi est attaqué par les guerriers Mangkwan. Après l'attaque, précise Pa
 
 Les deux premiers films opposaient surtout des peuples enracinés et des envahisseurs. Peylak montre une autre manière d'être Na'vi : sans arbre-maison ni lagon, avec pour seul lien fixe à Eywa le droit, accordé aux Tlalim, de venir se relier à l'Arbre des âmes et à l'arbre des esprits des Metkayina. Un chef dont la loyauté va d'abord à son équipage, et dont le courage consiste à choisir son camp au moment où rester neutre devient impossible.
 
-> Sources : Pandorapedia, fiches officielles « Peylak », « Tlalim Clan » et « Wind Trader Gondola » (avatar.com, lues le 2 décembre 2026) ; LaughingPlace, « Avatar: Fire and Ash Cast & James Cameron Reveal Secrets of the Wind Traders » (4 décembre 2025).
+> Sources : Pandorapedia, fiches officielles « Peylak », « Tlalim Clan » et « Wind Trader Gondola » (avatar.com, lues le 2 décembre 2026) ; LaughingPlace, « [Avatar: Fire and Ash Cast & James Cameron Reveal Secrets of the Wind Traders](https://www.laughingplace.com/disney-entertainment/avatar-fire-and-ash-wind-traders-breakdown/) » (4 décembre 2025).

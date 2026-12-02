@@ -38,6 +38,7 @@ export const PERSON_NAMES = [
   // Personnes réelles (films, distribution, langue)
   'Cameron', 'Sigourney', 'Weaver', 'Winslet', 'Chaplin', 'Curtis', 'Frommer', 'Pounder', 'Alonso', 'Jackson',
   'Worthington', 'Saldana', 'Landau', 'Horner', 'Franglen', 'Michelle', 'Rodriguez', 'Flatters', 'Giovanni',
+  'Sanchini',
 ] as const;
 
 export type ProseSegment = { text: string; word: boolean; name?: boolean };

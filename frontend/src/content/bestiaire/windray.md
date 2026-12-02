@@ -17,8 +17,8 @@ Les windrays des Tlalim sont élevés dès leur naissance parmi les Marchands du
 
 ## Un pêcheur des airs
 
-Quand les vents sont favorables, les Tlalim détellent leur windray pour qu'il aille se nourrir. Il descend alors vers l'eau et y laisse traîner ses deux barbillons, qui attirent les poissons ; puis il les harponne d'une longue langue barbelée. Une technique de pêcheur à la ligne, inventée par un animal qui ne se pose jamais.
+Quand les vents sont favorables, les Tlalim détellent leur windray pour qu'il aille se nourrir. Il descend alors vers l'eau et y laisse traîner ses deux barbillons, qui attirent les poissons ; puis il les harponne d'une longue langue barbelée. Une technique de pêcheur à la ligne, inventée par un animal qui ne tient en l'air qu'en avançant.
 
 Le site LaughingPlace, à partir des images de tournage de *Fire and Ash*, le décrivait ainsi : l'élégance des raies manta, mêlée à l'étrangeté bioluminescente de la faune de Pandora.
 
-> Sources : Pandorapedia, fiches officielles « Windray », « Wind Trader Gondola » et « Tlalim Clan » (avatar.com, lues le 2 décembre 2026) ; LaughingPlace, « Avatar: Fire and Ash Cast & James Cameron Reveal Secrets of the Wind Traders » (4 décembre 2025).
+> Sources : Pandorapedia, fiches officielles « Windray », « Wind Trader Gondola » et « Tlalim Clan » (avatar.com, lues le 2 décembre 2026) ; LaughingPlace, « [Avatar: Fire and Ash Cast & James Cameron Reveal Secrets of the Wind Traders](https://www.laughingplace.com/disney-entertainment/avatar-fire-and-ash-wind-traders-breakdown/) » (4 décembre 2025).

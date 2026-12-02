@@ -8,15 +8,15 @@ Bonne nouvelle d'abord : Pandora n'est pas fermée. Le 25 novembre 2026, lors de
 
 ## Une date, pas encore un feu vert
 
-Ces dates ne sont pas gravées dans le marbre, rappelle SlashFilm, et le film n'a pas encore de titre. James Cameron lui-même a souvent dit son incertitude. En décembre 2025, à la sortie de *Fire and Ash*, il confiait à Entertainment Weekly : « Je ne sais pas si la saga ira au-delà. Je l'espère. » Plus tard, aux Saturn Awards, il jugeait une suite « probable, mais pas à 100 % », précisant que la décision de continuer n'était même pas encore prise.
+Le film n'a pas encore de titre, et une place au calendrier n'est pas une décision ferme. James Cameron lui-même a souvent dit son incertitude. En mars 2026, en recevant aux Saturn Awards le prix de la meilleure réalisation pour *Fire and Ash*, il jugeait une suite « très probable », tout en rappelant que Disney n'avait pas encore pris sa décision.
 
-Il a aussi évoqué, un jour, l'envie de « passer le relais à un réalisateur de confiance » — avant d'ajouter : « Ou peut-être pas. Je ne sais pas. » Et si les films ne se faisaient jamais, il a promis d'en raconter l'histoire en romans.
+En 2022 déjà, il confiait au magazine Empire qu'il voudrait un jour passer le relais à un réalisateur de confiance — avant d'ajouter : « Ou peut-être pas. Je ne sais pas. »
 
-Côté production, le ton est plus net. La productrice Rae Sanchini déclarait plus tôt en 2026 : « En ce qui nous concerne, on fonce. » En mai 2026, Cameron expliquait au podcast d'Empire vouloir tourner *Avatar 4* et *5* plus vite et pour moins cher que *La Voie de l'Eau* et *Fire and Ash*.
+Côté production, le ton est plus net. La productrice Rae Sanchini déclarait plus tôt en 2026, au site Inverse : « En ce qui nous concerne, on fonce. » Selon la presse, les discussions avec Disney portent sur des films bien moins chers et plus courts que les trois premiers.
 
 ## Ce que l'on sait de l'histoire
 
-Presque rien, et c'est voulu. Le seul élément confirmé par Cameron est un saut dans le temps : environ huit ans, selon ses propos rapportés par Screen Rant en juin 2026. Le film reprendrait d'abord là où s'arrête *Fire and Ash*, avant de faire ce bond et d'élargir encore le monde de la saga. Une interview plus ancienne, de 2023, parlait de six ans : les chiffres bougent encore.
+Presque rien, et c'est voulu. Le seul élément confirmé par Cameron est un saut dans le temps : environ huit ans, selon ses propos rapportés par Screen Rant en juin 2026. Le film reprendrait d'abord là où s'arrête *Fire and Ash*, avant de faire ce bond et d'élargir encore le monde de la saga.
 
 Tout le reste — qui raconte, qui grandit, quel nouveau coin de Pandora on découvrira — relève de la spéculation des fans. Eywa garde ses secrets.
 
@@ -24,4 +24,4 @@ Tout le reste — qui raconte, qui grandit, quel nouveau coin de Pandora on déc
 
 *Fire and Ash* a rapporté près de 1,49 milliard de dollars dans le monde : un succès considérable, mais le plus faible des trois films (voir la fiche [Fire and Ash](/films/fire-and-ash/)). Après treize ans entre le premier et le deuxième film, puis trois ans entre le deuxième et le troisième, quatre ans d'attente jusqu'à 2029 restent dans le rythme de la saga — à condition que la date tienne.
 
-> Sources : Screen Rant, « Avatar 4's Fate Officially Confirmed By Disney » (25 novembre 2026) et « It's Official, Avatar 4 Will Be The End Of An Era » (27 juin 2026) ; SlashFilm, « Avatar Fans Just Got Some Good News About The Franchise's Future At Disney » (25 novembre 2026) ; The Independent via AOL, « Disney quietly announces Avatar 4 and shares release date » (26 novembre 2026) ; Box Office Mojo (lu le 2 décembre 2026).
+> Sources : Screen Rant, « [Avatar 4's Fate Officially Confirmed By Disney Amid James Cameron's Uncertain Return](https://screenrant.com/avatar-4-release-date-disney-2029/) » (25 novembre 2026) et « [It's Official, Avatar 4 Will Be The End Of An Era](https://screenrant.com/avatar-4-marks-the-end-of-an-era-for-the-sully-family/) » (27 juin 2026) ; SlashFilm, « [Will Avatar 4 Happen? James Cameron Provides Update After Box Office Uncertainty](https://www.slashfilm.com/2119105/james-cameron-avatar-4-update/) » (9 mars 2026) ; Box Office Mojo, fiche « [Avatar: Fire and Ash (2025)](https://www.boxofficemojo.com/title/tt1757678/) » (lue le 2 décembre 2026).

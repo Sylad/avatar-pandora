@@ -17,7 +17,7 @@ La gondole se manœuvre comme un voilier : huit équipiers tiennent les cordages
 
 Les Tlalim ne volent pas seuls. Les gondoles sont suspendues à des [médusoïdes](/bestiaire/medusoide/), d'immenses êtres flottants gonflés d'hydrogène, et tirées par des [windrays](/bestiaire/windray/), élevés dès la naissance parmi les Marchands du vent. Chaque gondole a son windray attelé à la proue, et un navigateur lié à lui qui le guide dans les courants changeants.
 
-James Cameron a décrit la séquence de leur arrivée comme le plus grand plateau de capture de mouvement jamais construit pour la saga, qui remplissait le studio d'un bout à l'autre.
+Pour tourner leurs scènes, James Cameron raconte avoir fait construire le plus grand plateau de capture de mouvement de la saga : il remplissait le studio d'un bout à l'autre.
 
 ## Commercer, et respecter
 
@@ -29,4 +29,4 @@ Cette vie de passage leur donne une ouverture que les clans enracinés n'ont pas
 
 La costumière Deborah L. Scott et le chef décorateur Dylan Cole ont glissé dans les tenues, les tresses serrées et l'architecture des gondoles des indices d'une culture que le film n'explique pas en entier. L'équipe le dit elle-même : tout n'est pas raconté, mais les indices sont là.
 
-> Sources : Pandorapedia, fiches officielles « Tlalim Clan », « Wind Trader Gondola », « Medusoid » et « Windray » (avatar.com, lues le 2 décembre 2026) ; LaughingPlace, « Avatar: Fire and Ash Cast & James Cameron Reveal Secrets of the Wind Traders » (4 décembre 2025).
+> Sources : Pandorapedia, fiches officielles « Tlalim Clan », « Wind Trader Gondola », « Medusoid » et « Windray » (avatar.com, lues le 2 décembre 2026) ; LaughingPlace, « [Avatar: Fire and Ash Cast & James Cameron Reveal Secrets of the Wind Traders](https://www.laughingplace.com/disney-entertainment/avatar-fire-and-ash-wind-traders-breakdown/) » (4 décembre 2025).

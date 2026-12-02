@@ -18,16 +18,16 @@ C'est dans ce vide que Varang a pris le pouvoir. La fiche officielle est sans d�
 
 Leur apparence porte cette histoire. Les guerriers se couvrent de cendre gris-blanc, rehaussée de peinture rouge et noire, et se scarifient et se percent le corps — rien à voir avec les motifs végétaux des Omatikaya ou aquatiques des Metkayina.
 
-## Varang et une spiritualité de la braise
+## Varang et la rupture avec Eywa
 
-À la tête du clan se trouve Varang, figure à la fois guerrière et charismatique, dont la présence dans *Avatar : Fire and Ash* (2025) révèle la complexité dès les premières scènes. Varang n'est pas une antagoniste au sens plat du terme : elle croit profondément à son peuple, à sa terre, à la légitimité de ses revendications. Ce qui la sépare des autres chefs de clans, c'est la nature de son rapport à Eywa.
+À la tête du clan se trouve [Varang](/personnages/varang/), à la fois guerrière et charismatique, dont la présence dans *Avatar : Fire and Ash* (2025) s'impose dès les premières scènes. Ce qui la sépare des autres chefs de clans, c'est son rapport à Eywa : là où les Omatikaya et les Metkayina se tiennent à ses principes, les Mangkwan, dit Pandorapedia, s'en sont détournés et se dressent contre elle.
 
-Les Ash People ne rejettent pas l'existence d'une force spirituelle qui traverse Pandora — ils en ont une lecture radicalement différente. Là où les Metkayina écoutent Eywa dans le mouvement de l'eau et les Omatikaya dans le frémissement des racines, les Ash People la perçoivent dans le feu, la destruction créatrice, le cycle de calcination qui précède toute nouvelle pousse. Cette théologie volcanique les place en marge des consensus inter-clans : pour eux, la vie naît autant de la mort que du soin — et cette conviction justifie des actes que d'autres clans qualifient sans hésiter de violence.
+Cette rupture vient de la catastrophe : quand le volcan a détruit leur arbre-maison, Eywa n'est pas intervenue. Varang n'est pas une antagoniste au sens plat du terme, et c'est ce qui rend sa colère si troublante : elle naît d'une blessure que les autres Na'vi peuvent comprendre.
 
 ## Premier conflit Na'vi contre Na'vi
 
-L'importance des Ash People dans la saga dépasse leur seule présence dans le troisième film : ils introduisent pour la première fois un conflit ouvert entre Na'vi. Les deux premiers films opposaient le peuple de Pandora à la RDA ; *Fire and Ash* pose une question autrement plus inconfortable — que se passe-t-il quand la menace porte un visage bleu, parle un dialecte voisin, et prie peut-être un aspect du même dieu ?
+L'importance des Ash People dans la saga dépasse leur seule présence dans le troisième film : ils introduisent pour la première fois un conflit ouvert entre Na'vi. Les deux premiers films opposaient le peuple de Pandora à la RDA ; *Fire and Ash* pose une question autrement plus inconfortable — que se passe-t-il quand la menace porte un visage bleu, parle un dialecte voisin, et a connu le même dieu avant de le renier ?
 
-Il n'existe pas de réponse simple à cette question, et c'est précisément ce qui fait des Ash People un ajout narratif important à la saga. Pandora n'est pas monolithique. Eywa ne parle pas d'une seule voix. Dans la forêt, elle murmure à travers les racines. Dans l'océan, elle pulse dans les bancs de bioluminescence. Dans les cendres des Mangkwan, peut-être, elle rugit.
+Il n'existe pas de réponse simple à cette question, et c'est précisément ce qui fait des Ash People un ajout narratif important à la saga. Pandora n'est pas monolithique. Eywa ne parle pas d'une seule voix. Dans la forêt, elle murmure à travers les racines. Dans l'océan, elle pulse dans les bancs de bioluminescence. Dans les cendres des Mangkwan, elle s'est tue — et c'est ce silence qu'ils ne lui pardonnent pas.
 
-> Sources : Pandorapedia, fiches officielles « Mangkwan Clan », « Ash Encampment » et « Nightwraith » (avatar.com, lues le 2 décembre 2026) ; Avatar Wiki Fandom.
+> Sources : Pandorapedia, fiches officielles « [Mangkwan Clan](https://www.avatar.com/pandorapedia/mangkwan-clan) », « [Ash Encampment](https://www.avatar.com/pandorapedia/ash-encampment) » et « [Nightwraith](https://www.avatar.com/pandorapedia/nightwraith) » (avatar.com, lues le 2 décembre 2026) ; Avatar Wiki Fandom.
