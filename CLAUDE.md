@@ -95,21 +95,21 @@ Pattern technique réutilisable : `CinemaCanvas` mode `'time'` + `CycleBackdrop`
 ## Sources de contenu
 
 1. **Pandorapedia** (officiel Disney/Cameron) — référence canon.
-2. **Avatar Wiki Fandom** (https://avatar.fandom.com) — exhaustif, source de TEXTE. Plus aucune image n'en vient : le proxy `/api/wiki-image` est retiré (01-10-2026, défi anti-robot que Sylvain refuse de contourner). Les images viennent des sources officielles des films (Pandorapedia, pages des films d'avatar.com, images fournies par Sylvain), tracées dans `scripts/illustrations/films.json` (cf. Fair-use ci-dessous, L64). Fiche sans illustration (aujourd'hui `bestiaire/glow-snake` et `pandora/moara-valley` seulement) → visuel par défaut `CoverFallback` (`src/lib/cover.ts`).
+2. **Avatar Wiki Fandom** (https://avatar.fandom.com) — exhaustif, source de TEXTE. Plus aucune image n'en vient : le proxy `/api/wiki-image` est retiré (01-10-2026, défi anti-robot que Sylvain refuse de contourner). Les images viennent des sources officielles des films (Pandorapedia, pages des films d'avatar.com, images fournies par Sylvain), tracées dans `scripts/illustrations/films.json` (cf. Fair-use ci-dessous, L64). Fiche sans illustration (`bestiaire/glow-snake`, `pandora/moara-valley`, et les cinq fiches de L23 tant qu'aucune image officielle n'est tracée) → visuel par défaut `CoverFallback` (`src/lib/cover.ts`).
 3. **Paul Frommer** — linguiste Na'vi, source pour la page Langue Na'vi.
 4. **Synthèse Claude en français** pour les ~70 entrées lyriques du codex.
 
 ## Fair-use / publication publique
 
 - ✅ **Toutes les fiches en images officielles des films** (L64, D-4, décision de Sylvain du 20-11-2026 : « faut revoir TOUTES les pages », portraits officiels pour tous les personnages, **humains compris** — fin de la règle L17 « jamais un visage d'acteur »). Chaque fiche montre son sujet nommé tel qu'il est dans les films : image de Pandorapedia (avatar.com, `lumiere-a.akamaihd.net`) ou plan officiel publié sur la page du film (`avatar.com/movies/…`), avec le crédit discret « © 20th Century Studios » en légende de chaque image (`coverCredit`, repris par la visionneuse), sous chaque liste de section (`components/SectionCredit.astro`) et dans À propos. Source exacte et réglage de chaque image dans `scripts/illustrations/films.json` (types `pandorapedia`, `film`, `sylvain` ; `fond_blanc`/`trous`/`serrer` détourent les images sur fond blanc) ; `films.py <dossier-refs>` refait les WebP et le front matter (et pose `pandorapedia:`), et réécrit l'empreinte `sha256` de chaque WebP dans `films.json` ; R13 la compare aux fichiers servis (un WebP remplacé à la main échoue). Images sources hors du dépôt (`~/projects/developpeur/tmp/l63-refs/`, `_l64/`, `_l64-films/`). Exclues : images du jeu Frontiers of Pandora, photos du parc Disney. Les modèles 3D sur grille refusés par Sylvain le 20-11 (akula, nantang, hexapede) restent tracés avec `"retenue": false`.
-- ✅ **Ambiances générées gardées** (L17, SDXL base 1.0, licence CreativeML Open RAIL++-M, `scripts/illustrations/generer.py` + `preparer.py`, `illustrations.json`) : seulement `pandora/atmosphere`, `pandora/bioluminescent-night`, `clans/anurai`, `clans/tipani` (pas de sujet précis des films, ni page Pandorapedia pour ces deux clans). Les 49 autres entrées sont `"branchee": false` avec `remplacee`. **Sans image** (`CoverFallback`), faute d'image officielle sûre : `bestiaire/glow-snake`, `pandora/moara-valley` — mieux vaut pas d'image qu'une image fausse. `scripts/illustrations.test.mjs` (R9, R13) tient ces deux listes.
+- ✅ **Ambiances générées gardées** (L17, SDXL base 1.0, licence CreativeML Open RAIL++-M, `scripts/illustrations/generer.py` + `preparer.py`, `illustrations.json`) : seulement `pandora/atmosphere`, `pandora/bioluminescent-night`, `clans/anurai`, `clans/tipani` (pas de sujet précis des films, ni page Pandorapedia pour ces deux clans). Les 49 autres entrées sont `"branchee": false` avec `remplacee`. **Sans image** (`CoverFallback`), faute d'image officielle sûre : `bestiaire/glow-snake`, `pandora/moara-valley`, et les fiches nouvelles de L23 (`NOUVELLES_L23` : écrites sans image, ni générée ni copiée) — mieux vaut pas d'image qu'une image fausse. `scripts/illustrations.test.mjs` (R9, R13) tient ces deux listes.
 - ✅ Images des films permises **seulement avec le crédit discret**, et toutes les pages restent en `<meta name="robots" content="noindex, nofollow">` (`scripts/robots-noindex.test.mjs`).
 - ❌ **Jamais** de fan-art (œuvre signée d'un particulier), d'image d'Avatar Wiki Fandom ou de Pinterest, ni d'image générée d'une créature, d'un personnage ou d'un sujet nommé des films (les entrées remplacées restent dans `illustrations.json` avec `"branchee": false`, jamais rebranchées). Rien de nu ni de violent. `scripts/illustrations.test.mjs` refuse une image sans source officielle tracée et sans crédit, hors des quatre ambiances. Aucune fiche « Na'vi » générale.
 - ✅ Repo public-ready (LICENSE MIT/CC). Auto-deploy Cloudflare Pages sur `git push origin main`.
 
 ## Codex (7 sections)
 
-`Pandora` (8 entrées) · `Clans Na'vi` (7) · `Bestiaire` (14) · `Flore` (5) · `Personnages` (24) · `Films` (3) · `Engins` (8) · `Langue Na'vi` (standalone). ~70 entrées, 78 pages buildées.
+`Pandora` (8 entrées) · `Clans Na'vi` (8) · `Bestiaire` (17) · `Flore` (5) · `Personnages` (23) · `Films` (4) · `Engins` (8) · `Langue Na'vi` (standalone). ~75 entrées. Fiches ajoutées par L23 (02-12-2026, sources lues en ligne et citées en fin de fiche, renvois internes en liens Markdown stylés par `.entry-body a`) : `clans/tlalim`, `bestiaire/medusoide`, `bestiaire/windray`, `bestiaire/nightwraith`, `films/avatar-4-et-5`.
 
 Sidebar 320px sticky pattern warhammer (lore court, liens rapides, ressources externes).
 
@@ -119,7 +119,7 @@ Dev local : `cd frontend && source ~/.nvm/nvm.sh && nvm use && npm run dev` (Nod
 
 ## Tests
 
-`cd frontend && npm run build` (82 pages, dont `404.html`) valide la cohérence (Content Collections + schéma Zod, types, intégrations Astro).
+`cd frontend && npm run build` (87 pages, dont `404.html`) valide la cohérence (Content Collections + schéma Zod, types, intégrations Astro).
 Puis `npm run test:scripts` (`node --test ../scripts/*.test.mjs`, Node ≥ 22.18 : les tests importent les
 modules `.ts` tels quels — `export PATH=$HOME/.nvm/versions/node/v22.23.5/bin:$PATH` ; Astro 7 refuse de démarrer avant Node 22.23.4, `.nvmrc` épingle 22.23.5 ; les scripts `dev`, `build`, `preview` et `astro`
 passent par `scripts/lib/astro-node.mjs`, qui relance Astro avec le Node de `.nvmrc` (nvm) quand celui du PATH est trop ancien,

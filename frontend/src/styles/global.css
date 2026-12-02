@@ -352,6 +352,16 @@
 .entry-body > h3 {
   margin-block: 1.8em 0.6em;
 }
+/* L23 : renvois du texte vers une autre fiche (« [Tlalim](/clans/tlalim/) ») — le préflight leur ôtait couleur et
+   soulignement, ils se confondaient avec le texte. Même allure que les liens de la page Langue (WCAG 1.4.1). */
+.entry-body a {
+  color: var(--color-eywa-bio-primary);
+  text-decoration-line: underline;
+  text-underline-offset: 0.15em;
+}
+.entry-body a:hover {
+  text-decoration-line: none;
+}
 
 /* Styles de lecture des fiches (L29, revue UX de L3) : sans le plugin, les h2 tombaient à la
    taille du corps (préflight) et les lignes faisaient ~120 caractères à 1440 px. Colonne de

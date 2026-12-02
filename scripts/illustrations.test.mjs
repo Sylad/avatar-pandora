@@ -29,7 +29,10 @@ const SECTIONS = ['pandora', 'clans', 'bestiaire', 'flore', 'engins', 'films', '
 /** L64 : seules ces fiches d'ambiance gardent une illustration générée (SDXL) ; elles ne nomment ni lieu, ni être, ni objet précis des films. */
 const AMBIANCES = ['clans/anurai', 'clans/tipani', 'pandora/atmosphere', 'pandora/bioluminescent-night'];
 /** L64 : fiches sans image officielle sûre, au visuel par défaut plutôt qu'avec une image fausse. */
-const SANS_IMAGE = ['bestiaire/glow-snake', 'pandora/moara-valley'];
+const SANS_IMAGE_L64 = ['bestiaire/glow-snake', 'pandora/moara-valley'];
+/** L23 (02-12-2026) : fiches nouvelles écrites sans image (aucune image générée ni copiée) : visuel par défaut, lien Pandorapedia s'il existe. */
+const NOUVELLES_L23 = ['bestiaire/medusoide', 'bestiaire/nightwraith', 'bestiaire/windray', 'clans/tlalim', 'films/avatar-4-et-5'];
+const SANS_IMAGE = [...SANS_IMAGE_L64, ...NOUVELLES_L23].sort();
 // Cloudflare Pages refuse un fichier de plus de 25 Mo ; on vise bien plus léger.
 const MAX_FICHE = 250 * 1024;
 const MAX_CARTE = 90 * 1024;
@@ -141,12 +144,12 @@ test('R6 — la page À propos dit d’où viennent les images : officielles des
   for (const re of [/œuvres de fan/, /IP-Adapter/, /aucune image des films/, /jamais un visage d'acteur/, /Hors bestiaire/]) assert.doesNotMatch(about, re);
 });
 
-test('R9 — fiches sans image : seulement celles sans image officielle sûre (glow snake, vallée Mo’ara)', () => {
+test('R9 — fiches sans image : celles sans image officielle sûre (glow snake, vallée Mo’ara) et les fiches nouvelles de L23', () => {
   const sans = entries.filter((e) => !isIllustration(e.cover)).map((e) => `${e.section}/${e.slug}`).sort();
   const bestiaire = entries.filter((e) => e.section === 'bestiaire').map((e) => `${e.section}/${e.slug}`);
-  assert.equal(bestiaire.length, 14);
+  assert.equal(bestiaire.length, 17);
   const sansFilm = bestiaire.filter((f) => !FILMS.some((x) => x.fiche === f));
-  assert.deepEqual(sansFilm, ['bestiaire/glow-snake']);
+  assert.deepEqual(sansFilm.sort(), SANS_IMAGE.filter((f) => f.startsWith('bestiaire/')));
   assert.deepEqual(sans, SANS_IMAGE);
 });
 
@@ -284,7 +287,7 @@ test('R8 — anciens essais guidés par IP-Adapter (L63, abandonnés) : réglage
   assert.deepEqual(suivis.filter((f) => noms.some((n) => f.endsWith(n))), []);
 });
 
-test('R7 — site construit : la carte charge la taille carte, la fiche décrit son image, le reste garde le visuel par défaut', { timeout: 60_000 }, async (t) => {
+test('R7 — site construit : la carte charge la taille carte, la fiche décrit son image, le reste garde le visuel par défaut', { timeout: 120_000 }, async (t) => {
   const env = await setupBrowser(t);
   if (!env) return;
   const page = await env.browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -354,13 +357,13 @@ test('R7 — site construit : la carte charge la taille carte, la fiche décrit 
   const liste = await page.$$eval('.entry-card', (cs) => cs.map((c) => ({
     href: c.getAttribute('href'), src: c.querySelector('img')?.getAttribute('src') ?? null, fallback: !!c.querySelector('.cover-fallback'),
   })));
-  assert.equal(liste.length, 14);
+  assert.equal(liste.length, 17);
   for (const c of liste) {
     const fiche = c.href.replace(/^\/|\/$/g, '');
     if (FILMS.some((f) => f.fiche === fiche)) assert.equal(c.src, `/${'illustrations'}/${fiche}-carte.webp`, fiche);
     else assert.ok(c.fallback && !c.src, `${fiche} : visuel par défaut`);
   }
-  assert.equal(liste.filter((c) => c.fallback).length, 1, 'une créature au visuel par défaut (glow snake)');
+  assert.equal(liste.filter((c) => c.fallback).length, 4, 'créatures au visuel par défaut : glow snake et les trois fiches de L23');
   const cassees = await page.$$eval('.entry-card img', async (imgs) => {
     await Promise.all(imgs.map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); }));
     return imgs.filter((i) => !i.naturalWidth).map((i) => i.getAttribute('src'));

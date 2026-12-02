@@ -18,7 +18,7 @@ function htmlFiles(dir) {
 
 test('R1 — chaque page construite porte meta robots « noindex, nofollow » dans son <head>', () => {
   const pages = htmlFiles(DIST);
-  // 82 pages au build (cf. CLAUDE.md) : on refuse une sortie vide ou tronquée.
+  // 87 pages au build (cf. CLAUDE.md) : on refuse une sortie vide ou tronquée.
   assert.ok(pages.length >= 80, `${pages.length} pages HTML seulement dans dist/`);
   const fautes = [];
   for (const p of pages) {

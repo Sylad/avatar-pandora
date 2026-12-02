@@ -79,6 +79,24 @@ const address = (name: string, words: string[] = []) => addressParts(name, words
     </section>
 
     <section>
+      <h2 class="font-display text-2xl text-eywa-bio-primary mb-4" aria-label="La langue grandit encore"><TitleText text="La langue grandit encore" /></h2>
+      <p class="mb-4">
+        Le Na'vi n'est pas figé. Paul Frommer continue d'en publier les nouveaux mots sur son blog, souvent à partir des propositions de la communauté. Le 30 septembre 2026, il en a dévoilé une poignée, dont ceux-ci :
+      </p>
+      <ul class="list-disc list-inside space-y-1 ml-2 mb-4">
+        <li><em lang="art-x-navi">'itu</em> — fils ou fille : un mot sans genre que le Na'vi n'avait pas encore</li>
+        <li><em lang="art-x-navi">fyawa</em> — comment (« la façon dont… », en tête d'une proposition)</li>
+        <li><em lang="art-x-navi">lesung</em> — supplémentaire</li>
+        <li><em lang="art-x-navi">fpaksye</em> — retenir son souffle</li>
+        <li><em lang="art-x-navi">säsngap</em> — piqûre</li>
+        <li><em lang="art-x-navi">mawat</em> — abîmé, endommagé</li>
+      </ul>
+      <p>
+        En juin 2026, Frommer a aussi traduit et enregistré en Na'vi la narration du 9<sup>e</sup> épisode d'<em>Expedition Pandora</em>, une idée venue de Lightstorm, la société de James Cameron : une vingtaine de mots nouveaux y sont nés.
+      </p>
+    </section>
+
+    <section>
       <h2 class="font-display text-2xl text-eywa-bio-primary mb-4" aria-label="Pour aller plus loin"><TitleText text="Pour aller plus loin" /></h2>
       <ul class="list-disc list-inside space-y-1 ml-2">
         <li><a href="https://naviteri.org" target="_blank" rel="noopener" class="text-eywa-bio-primary underline underline-offset-2 hover:no-underline">{address('Naviteri.org').map((part, k) => <Fragment>{k > 0 && <wbr />}{part}</Fragment>)}<span class="sr-only"> (nouvel onglet)</span></a> — blog officiel du Dr Paul Frommer (créateur de la langue, mises à jour régulières)</li>
@@ -88,7 +106,7 @@ const address = (name: string, words: string[] = []) => addressParts(name, words
     </section>
 
     <p class="text-sm text-eywa-text-muted mt-12 italic">
-      Source : travaux du Dr Paul Frommer + communauté Naviteri.
+      Source : travaux du Dr Paul Frommer + communauté Naviteri. Mots nouveaux : blog Naviteri de Paul Frommer, billets de juin et du 30 septembre 2026, lus le 2 décembre 2026.
     </p>
   </article>
 </CodexLayout>
