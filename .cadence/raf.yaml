@@ -950,6 +950,7 @@ lots:
     repos: [ { path: ../claude-code-codex, cite: avatar-pandora } ]
     notes:
       - { date: 2026-12-01, text: "Livraison 933a08b : titres publics livrés « Texte agrandi : bouton pause et sur-titres qui suivent la taille réglée ». Article : ../claude-code-codex/frontend/src/pages/case-studies/avatar-pandora.astro. Sections à relire : (aucun titre trouvé : relire tout l'article). Réécrire ce que ces changements rendent faux ou incomplet, sans rien inventer ; les commits du dépôt ../claude-code-codex citent le lot et « avatar-pandora »." }
+      - { date: 2026-12-02, text: "Livraison 125e205 : titres publics livrés « Un codex plus riche : nouvelles fiches, actualités et mises à jour régulières ». Article : ../claude-code-codex/frontend/src/pages/case-studies/avatar-pandora.astro. Sections à relire : (aucun titre trouvé : relire tout l'article). Réécrire ce que ces changements rendent faux ou incomplet, sans rien inventer ; les commits du dépôt ../claude-code-codex citent le lot et « avatar-pandora »." }
   - id: L84
     title: "Sources sans adresse de page (revue L23 r2) : « Avatar Wiki Fandom » sans page (ash-people.md:33, varang.md:37), fiches Pandorapedia citées par titre sans lien (medusoide.md:26, nightwraith.md:24, windray.md:24, tlalim.md:32, peylak.md:29) alors que README:117 annonce « avec leur adresse »"
     status: todo
