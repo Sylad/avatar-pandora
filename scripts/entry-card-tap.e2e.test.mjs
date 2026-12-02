@@ -8,7 +8,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nextFrames, setupBrowser } from './lib/e2e-dist.mjs';
 
-// Délai clic ou toucher → nouvelle adresse : l'ancien chemin en prenait 1 500 ms au moins (minuterie seule).
+// Délai lever du doigt ou du bouton → départ de la navigation par le ClientRouter : l'ancien chemin attendait 1 500 ms (minuterie) puis
+// rechargeait la page, sans ClientRouter.
 const MAX_NAV_MS = 1000;
 
 async function openCodex(env, { width, height, touch }) {
@@ -21,12 +22,20 @@ async function openCodex(env, { width, height, touch }) {
   return { context, page, card };
 }
 
-// Délai mesuré sur l'HORLOGE DE LA PAGE (L68), plus à la montre du runner : du moment où la page traite le geste
-// (premier `pointerdown`, sinon `click`, en capture sur document : avant tout script de la carte) au moment où le
-// ClientRouter change l'adresse (`history.pushState`). Mesuré au mur, Playwright comptait aussi l'acheminement du
-// geste et des réponses par CDP, qui s'allonge sous charge (1 061 ms le 23-11 à charge ~115 sans aucun défaut).
-// L'ancien chemin (minuterie de 1,5 s puis `location.assign`) échoue toujours : la minuterie court dans la page,
-// et un rechargement perd `__sansRechargement`.
+// Délai mesuré sur l'HORLOGE DE LA PAGE (L68), plus à la montre du runner, et borné à ce qui dépend de la carte (L66).
+// Repères posés en capture sur document (avant tout script de la carte) :
+// - `lever` : le doigt ou le bouton se lève (`pointerup`, sinon `click`). Pas le `pointerdown` : Playwright envoie l'appui
+//   et le lever par deux messages CDP, et leur écart (jusqu'à 140 ms sous charge 150) est du temps du runner. Le `click`
+//   suit le lever dans la page (au toucher, jusqu'à 90 ms plus tard sous charge) : ce temps-là reste compté ;
+// - `depart` : le ClientRouter commence la navigation (`astro:before-preparation`) ;
+// - `adresse` : il change l'adresse (`history.pushState`).
+// La borne MAX_NAV_MS porte sur `lever → depart` : c'est là que l'ancien chemin attendait (minuterie de 1,5 s puis
+// `location.assign`, sans ClientRouter : `depart` n'arrive jamais) et là qu'un retard ajouté par la carte se verrait.
+// `depart → adresse` (chargement de la fiche, préparation, capture de l'image d'avant par la transition de vue) ne
+// dépend pas de la carte et suit la charge de la machine (L66 : jusqu'à 940 ms sous charge 150 sur 20 cœurs, contre
+// 150 à 450 ms à vide) : il est exigé (l'adresse change, par le ClientRouter, sans rechargement) et rapporté, pas borné.
+// Bonne fiche (L66) : la page d'arrivée porte le titre de la carte touchée ; une carte qui pointe vers une autre fiche
+// ou vers une adresse morte (404) échoue, même si le ClientRouter suit son lien.
 async function measureNav(env, opts) {
   const { context, page, card } = await openCodex(env, opts);
   await page.evaluate(() => {
@@ -34,21 +43,39 @@ async function measureNav(env, opts) {
     const nav = (window.__nav = {});
     const mark = (k) => () => { nav[k] ??= performance.now(); };
     document.addEventListener('pointerdown', mark('geste'), true);
-    document.addEventListener('click', mark('geste'), true);
+    document.addEventListener('pointerup', mark('lever'), true);
+    document.addEventListener('click', mark('lever'), true);
     document.addEventListener('astro:before-preparation', mark('depart'));
+    document.addEventListener('astro:page-load', mark('arrivee'));
     const push = history.pushState;
     history.pushState = function (...args) { mark('adresse')(); return push.apply(this, args); };
   });
   const href = await card.getAttribute('href');
+  const title = await card.locator('.entry-card__title').getAttribute('aria-label');
   await Promise.all([
     page.waitForURL((u) => u.pathname === href, { waitUntil: 'commit' }),
     opts.touch ? card.tap() : card.click(),
   ]);
-  await page.waitForFunction((h) => location.pathname === h && document.querySelector('h1'), href);
-  const { kept, nav } = await page.evaluate(() => ({ kept: window.__sansRechargement === true, nav: window.__nav }));
+  // Arrivée : page chargée par le ClientRouter (`astro:page-load`), ou page rechargée (`__nav` perdu, échec plus bas).
+  await page.waitForFunction((h) => location.pathname === h && (!window.__nav || window.__nav.arrivee), href);
+  const { kept, nav, h1 } = await page.evaluate(() => ({
+    kept: window.__sansRechargement === true,
+    nav: window.__nav,
+    h1: document.querySelector('main h1')?.innerText.replace(/\u00AD/g, '').replace(/\s+/g, ' ').trim() ?? null,
+  }));
   await context.close();
-  const ms = nav?.adresse - nav?.geste;
-  return { href, ms: Math.round(ms), start: Math.round(nav?.depart - nav?.geste), kept };
+  const ms = (a, b) => Math.round(nav?.[b] - nav?.[a]);
+  return { href, title, h1, kept, start: ms('lever', 'depart'), url: ms('lever', 'adresse'), gap: ms('geste', 'lever') };
+}
+
+function checkNav(st, geste, { href, title, h1, kept, start, url, gap }) {
+  st.diagnostic(`${geste} → ${href} : ClientRouter parti à ${start} ms, adresse à ${url} ms du lever (appui → lever ${gap} ms), horloge de la page`);
+  assert.match(href ?? '', /^\/bestiaire\/[a-z0-9-]+\/$/, `lien de la carte inattendu : ${href}`);
+  assert.ok(kept, 'page rechargée : la navigation ne passe pas par le ClientRouter');
+  assert.ok(Number.isFinite(start), `${geste} : le ClientRouter n'a pas pris la navigation`);
+  assert.ok(start < MAX_NAV_MS, `${geste} → départ de la navigation en ${start} ms (attendu < ${MAX_NAV_MS})`);
+  assert.ok(Number.isFinite(url) && url >= start, `${geste} : adresse jamais changée par le ClientRouter`);
+  assert.equal(h1, title, `${geste} : la fiche ouverte n'est pas celle de la carte`);
 }
 
 test('cartes du codex : navigation immédiate par le ClientRouter, éclat ≤ 200 ms', { timeout: 240_000 }, async (t) => {
@@ -56,19 +83,11 @@ test('cartes du codex : navigation immédiate par le ClientRouter, éclat ≤ 20
   if (!env) return;
 
   await t.test('390 px au toucher : la fiche s’ouvre sans attendre ni recharger la page', async (st) => {
-    const { href, ms, start, kept } = await measureNav(env, { width: 390, height: 844, touch: true });
-    st.diagnostic(`toucher → ${href} : ${ms} ms (départ du ClientRouter à ${start} ms), horloge de la page`);
-    assert.ok(kept, 'page rechargée : la navigation ne passe pas par le ClientRouter');
-    assert.ok(Number.isFinite(ms), `toucher : adresse jamais changée par le ClientRouter`);
-    assert.ok(ms < MAX_NAV_MS, `toucher → navigation en ${ms} ms (attendu < ${MAX_NAV_MS})`);
+    checkNav(st, 'toucher', await measureNav(env, { width: 390, height: 844, touch: true }));
   });
 
   await t.test('1440 px à la souris : la fiche s’ouvre par le ClientRouter', async (st) => {
-    const { href, ms, start, kept } = await measureNav(env, { width: 1440, height: 900, touch: false });
-    st.diagnostic(`clic → ${href} : ${ms} ms (départ du ClientRouter à ${start} ms), horloge de la page`);
-    assert.ok(kept, 'page rechargée : la navigation ne passe pas par le ClientRouter');
-    assert.ok(Number.isFinite(ms), `clic : adresse jamais changée par le ClientRouter`);
-    assert.ok(ms < MAX_NAV_MS, `clic → navigation en ${ms} ms (attendu < ${MAX_NAV_MS})`);
+    checkNav(st, 'clic', await measureNav(env, { width: 1440, height: 900, touch: false }));
   });
 
   await t.test('390 px au toucher : l’éclat apparaît au toucher, dure 200 ms au plus et s’éteint', async () => {
