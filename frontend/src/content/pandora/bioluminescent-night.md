@@ -4,6 +4,7 @@ summary: "À la tombée de la nuit, toute la lune s'éclaire — champignons, mo
 order: 8
 cover: "/illustrations/pandora/bioluminescent-night.webp"
 coverAlt: "Forêt de nuit illuminée de champignons géants et de fougères aux lueurs magenta et cyan, une lune pâle derrière les troncs"
+coverCredit: "Image générée pour Eywa avec Stable Diffusion XL 1.0 (Stability AI), licence CreativeML Open RAIL++-M"
 ---
 
 Il faut attendre que les deux soleils d'Alpha Centauri descendent sous l'horizon — et cela prend du temps, car Pandora reçoit parfois la lumière de l'un quand l'autre est déjà couché, créant des crépuscules doubles qui durent. Mais quand l'obscurité vraie arrive enfin, Pandora répond par sa propre lumière. Pas la lueur timide et localisée d'une luciole ou d'un fond marin isolé : une illumination de l'écosystème entier, qui monte comme une marée bleue-verte-violette depuis le sol jusqu'à la canopée, jusqu'au ciel de forêt, jusqu'aux Montagnes Hallelujah dans le lointain.

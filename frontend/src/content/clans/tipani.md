@@ -4,6 +4,7 @@ summary: "Clan nomade des steppes herbeuses, célèbres dresseurs de pa'li (chev
 order: 4
 cover: "/illustrations/clans/tipani.webp"
 coverAlt: "Steppe d'herbes dorées à perte de vue, mesas sombres à l'horizon sous un ciel violet strié de turquoise"
+coverCredit: "Image générée pour Eywa avec Stable Diffusion XL 1.0 (Stability AI), licence CreativeML Open RAIL++-M"
 ---
 
 Tous les clans de Pandora ne sont pas des empires. Certains sont des fils qui cousent les empires ensemble. Les Tipani sont de ceux-là.

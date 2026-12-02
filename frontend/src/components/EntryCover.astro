@@ -6,7 +6,8 @@
   (L17) : texte alternatif français `coverAlt` et dimensions connues (pas de
   saut de mise en page). Image officielle des films (toutes les sections, L63 puis L64) :
   légende discrète « © 20th Century Studios » (`coverCredit`, repris par la visionneuse),
-  puis le lien vers la fiche Pandorapedia quand il existe. Fiche sans image mais avec
+  puis le lien vers la fiche Pandorapedia quand il existe. Ambiance générée (L86) : même légende,
+  avec sa source et sa licence (« Image générée pour Eywa avec Stable Diffusion XL 1.0… »). Fiche sans image mais avec
   page officielle : visuel par défaut, puis le lien seul. Fiche de l’océan (`water`, L36) : le bandeau
   ondoie sous le doigt (WaterRipple, posé dans le cadre de l’image).
 */
@@ -21,7 +22,7 @@ interface Props {
   title: string;
   /** Nom de la section, affiché dans le visuel par défaut. */
   section: string;
-  /** Crédit d'une image des films (« © 20th Century Studios », L63). */
+  /** Crédit de l'image : « © 20th Century Studios » (films, L63) ou source et licence d'une ambiance générée (L86). */
   coverCredit?: string;
   /** Page officielle avatar.com/pandorapedia de ce qui est illustré (L63). */
   pandorapedia?: string;

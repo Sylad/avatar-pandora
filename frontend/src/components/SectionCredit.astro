@@ -2,7 +2,8 @@
 /**
  * Crédit discret sous la liste d'une section (L63 au bestiaire, L64 partout) : une seule ligne pour
  * toutes les cartes qui montrent une image officielle des films (`coverCredit` des fiches).
- * Rien n'est affiché quand aucune fiche de la section n'en a.
+ * Rien n'est affiché quand aucune fiche de la section n'en a. Le crédit d'une ambiance générée (L86) reste
+ * sous son bandeau : le libellé des listes Pandora et Clans le signale déjà.
  */
 interface Props {
   entries: { data: { coverCredit?: string } }[];
@@ -10,7 +11,7 @@ interface Props {
   label?: string;
 }
 const { entries, label = 'Images des films' } = Astro.props;
-const credits = [...new Set(entries.map((e) => e.data.coverCredit).filter(Boolean))];
+const credits = [...new Set(entries.map((e) => e.data.coverCredit).filter((c) => c?.startsWith('©')))];
 ---
 {credits.length > 0 && (
   <p class="section-credit mt-6 text-xs text-eywa-text-muted font-body">{label} : {credits.join(', ')}</p>

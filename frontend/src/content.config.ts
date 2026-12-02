@@ -16,8 +16,13 @@ const codexEntrySchema = z.object({
   // pandorapedia : page officielle de ce qu'illustre la fiche (L63), affichée
   // sous le bandeau (« Fiche officielle sur Pandorapedia »).
   // coverCredit : crédit de l'image quand c'est une image des films (L63, décision du 19-11-2026),
-  // affiché en légende discrète sous le bandeau et sous la liste de la section.
-  coverCredit: z.literal('© 20th Century Studios').optional(),
+  // affiché en légende discrète sous le bandeau et sous la liste de la section. Les quatre ambiances
+  // générées (L86, D-3) portent leur source et leur licence exactes (scripts/illustrations/generer.py :
+  // stabilityai/stable-diffusion-xl-base-1.0), en légende seulement.
+  coverCredit: z.enum([
+    '© 20th Century Studios',
+    'Image générée pour Eywa avec Stable Diffusion XL 1.0 (Stability AI), licence CreativeML Open RAIL++-M',
+  ]).optional(),
   // water : fiche de l'océan dont le bandeau ondoie sous le doigt (L36, « Eau vivante »). Seulement une
   // image où l'on voit l'eau (pas une créature détourée sur fond uni : rien à réfracter).
   water: z.boolean().optional(),

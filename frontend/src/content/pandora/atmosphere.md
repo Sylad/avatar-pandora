@@ -4,6 +4,7 @@ summary: "Air toxique pour les humains, gravité 0,8 g, magnétite à profusion 
 order: 5
 cover: "/illustrations/pandora/atmosphere.webp"
 coverAlt: "Jungle noyée dans une brume dorée et verte, une énorme planète turquoise cerclée de lumière basse sur l'horizon"
+coverCredit: "Image générée pour Eywa avec Stable Diffusion XL 1.0 (Stability AI), licence CreativeML Open RAIL++-M"
 ---
 
 La première chose que tout nouveau personnel de la RDA apprend à Pandora, c'est simple : ne jamais retirer son masque. La deuxième : remettre son masque avant d'avoir envie d'y penser. Entre ces deux règles tient toute la philosophie de survie humaine sur cette lune.

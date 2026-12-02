@@ -40,7 +40,8 @@
   "prompt": "thick humid hazy atmosphere above an alien jungle, giant gas giant planet with rings low on the horizon, golden green mist, sun rays piercing dense air, enormous trees fading into haze",
   "neg": "creature, animal, bird",
   "graine": 7,
-  "alt": "Jungle noyée dans une brume dorée et verte, une énorme planète turquoise cerclée de lumière basse sur l'horizon"
+  "alt": "Jungle noyée dans une brume dorée et verte, une énorme planète turquoise cerclée de lumière basse sur l'horizon",
+  "credit": "Image générée pour Eywa avec Stable Diffusion XL 1.0 (Stability AI), licence CreativeML Open RAIL++-M"
  },
  {
   "fiche": "pandora/hallelujah-mountains",
@@ -65,14 +66,16 @@
   "prompt": "an alien rainforest at night on a lush exoplanet moon, giant trees and ferns glowing with bioluminescent cyan, violet and magenta light, glowing spores floating in the air, luminous moss lighting up, wide shot",
   "neg": "creature, animal",
   "graine": 21,
-  "alt": "Forêt de nuit illuminée de champignons géants et de fougères aux lueurs magenta et cyan, une lune pâle derrière les troncs"
+  "alt": "Forêt de nuit illuminée de champignons géants et de fougères aux lueurs magenta et cyan, une lune pâle derrière les troncs",
+  "credit": "Image générée pour Eywa avec Stable Diffusion XL 1.0 (Stability AI), licence CreativeML Open RAIL++-M"
  },
  {
   "fiche": "clans/anurai",
   "prompt": "vast ash-grey steppe plains scattered with giant bleached white bones and ribcages of ancient colossal creatures, alien grassland at dusk, wide sky",
   "neg": "creature, animal",
   "graine": 7,
-  "alt": "Steppe grise et sèche sous un ciel violet, arbres morts blanchis et grand dôme d'os pâle à demi enfoui dans les herbes"
+  "alt": "Steppe grise et sèche sous un ciel violet, arbres morts blanchis et grand dôme d'os pâle à demi enfoui dans les herbes",
+  "credit": "Image générée pour Eywa avec Stable Diffusion XL 1.0 (Stability AI), licence CreativeML Open RAIL++-M"
  },
  {
   "fiche": "clans/ash-people",
@@ -124,7 +127,8 @@
   "prompt": "rolling alien steppe with tall golden and teal grass under an immense sky, wind waves in the grass, distant mesas",
   "neg": "creature, animal, bird, fish, dragon, whale, shark, horse",
   "graine": 42,
-  "alt": "Steppe d'herbes dorées à perte de vue, mesas sombres à l'horizon sous un ciel violet strié de turquoise"
+  "alt": "Steppe d'herbes dorées à perte de vue, mesas sombres à l'horizon sous un ciel violet strié de turquoise",
+  "credit": "Image générée pour Eywa avec Stable Diffusion XL 1.0 (Stability AI), licence CreativeML Open RAIL++-M"
  },
  {
   "fiche": "bestiaire/akula",

@@ -28,6 +28,8 @@ const PUBLIC = join(FRONT, 'public');
 const SECTIONS = ['pandora', 'clans', 'bestiaire', 'flore', 'engins', 'films', 'personnages'];
 /** L64 : seules ces fiches d'ambiance gardent une illustration générée (SDXL) ; elles ne nomment ni lieu, ni être, ni objet précis des films. */
 const AMBIANCES = ['clans/anurai', 'clans/tipani', 'pandora/atmosphere', 'pandora/bioluminescent-night'];
+/** L86 (D-3) : légende de source et de licence exactes des ambiances générées (generer.py : stabilityai/stable-diffusion-xl-base-1.0). */
+const CREDIT_AMBIANCE = 'Image générée pour Eywa avec Stable Diffusion XL 1.0 (Stability AI), licence CreativeML Open RAIL++-M';
 /** L64 : fiches sans image officielle sûre, au visuel par défaut plutôt qu'avec une image fausse. */
 const SANS_IMAGE_L64 = ['bestiaire/glow-snake', 'pandora/moara-valley'];
 /** L23 (02-12-2026) : fiches nouvelles écrites sans image (aucune image générée ni copiée) : visuel par défaut, lien Pandorapedia s'il existe. */
@@ -159,8 +161,10 @@ test('R13 — L64 : chaque fiche illustrée montre une image officielle des film
     const film = FILMS.find((x) => x.fiche === fiche);
     if (AMBIANCES.includes(fiche)) {
       assert.equal(film, undefined, `${fiche} : ambiance`);
-      assert.equal(e.coverCredit, undefined, `${fiche} : pas de crédit sur une illustration générée`);
-      assert.ok(SOURCES.some((x) => x.fiche === fiche && branchee(x)), `${fiche} : illustration générée tracée`);
+      const source = SOURCES.find((x) => x.fiche === fiche && branchee(x));
+      assert.ok(source, `${fiche} : illustration générée tracée`);
+      assert.equal(source.credit, CREDIT_AMBIANCE, `${fiche} : source et licence tracées dans illustrations.json`);
+      assert.equal(e.coverCredit, CREDIT_AMBIANCE, `${fiche} : légende de source et de licence (L86)`);
       continue;
     }
     assert.ok(film, `${fiche} : image sans source officielle tracée dans films.json`);
@@ -309,15 +313,22 @@ test('R7 — site construit : la carte charge la taille carte, la fiche décrit 
   });
   assert.deepEqual(broken, []);
 
-  // L64 : seule une ambiance générée garde un bandeau sans crédit ni lien officiel.
-  const e = illustrated.find((x) => x.section === 'pandora' && x.slug === 'atmosphere');
-  await page.goto(`${env.base}/pandora/atmosphere/`, { waitUntil: 'load' });
-  const banner = page.locator('[data-lightbox] img');
-  assert.equal(await banner.getAttribute('src'), e.cover);
-  assert.equal(await banner.getAttribute('alt'), e.coverAlt);
-
-  // Bandeau sans lien officiel : pas de légende.
-  assert.equal(await page.locator('main figcaption').count(), 0);
+  // L86 (D-3) : chaque ambiance générée porte sa légende de source et de licence, sans lien officiel,
+  // reprise par la visionneuse ; jamais le crédit des films.
+  for (const fiche of AMBIANCES) {
+    const e = illustrated.find((x) => `${x.section}/${x.slug}` === fiche);
+    await page.goto(`${env.base}/${fiche}/`, { waitUntil: 'load' });
+    const banner = page.locator('main figure [data-lightbox] img');
+    assert.equal(await banner.getAttribute('src'), e.cover, `${fiche} : image`);
+    assert.equal(await banner.getAttribute('alt'), e.coverAlt, `${fiche} : alt`);
+    assert.equal((await page.locator('main .entry-cover-caption').innerText()).replace(/\s+/g, ' ').trim(), CREDIT_AMBIANCE, `${fiche} : légende`);
+    assert.equal(await page.locator('main .entry-cover-caption a').count(), 0, `${fiche} : aucun lien officiel`);
+    assert.equal(await page.getByText(CREDIT).count(), 0, `${fiche} : pas le crédit des films`);
+  }
+  await page.locator('main [data-lightbox] img').click();
+  const capAmbiance = (await page.locator('.eywa-lightbox__caption').innerText()).trim();
+  assert.equal(capAmbiance, `${illustrated.find((x) => `${x.section}/${x.slug}` === AMBIANCES.at(-1)).coverAlt} — ${CREDIT_AMBIANCE}`);
+  await page.keyboard.press('Escape');
 
   // L63 : une image des films porte le crédit en légende (et dans la visionneuse), puis le lien Pandorapedia.
   for (const f of FILMS) {

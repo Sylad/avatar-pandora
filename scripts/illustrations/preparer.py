@@ -5,7 +5,8 @@ Usage : python preparer.py <dossier-png> [--seul bestiaire/ikran ...]     (Pillo
 Pour chaque entrée de illustrations.json (<dossier-png>/<section>-<fiche>.png, 1344×768) :
   frontend/public/illustrations/<section>/<fiche>.webp        bandeau de fiche, 1344×576 (21:9)
   frontend/public/illustrations/<section>/<fiche>-carte.webp  carte de liste, 640×480 (4:3)
-et écrit `cover` + `coverAlt` (texte alternatif français) dans le front matter de la fiche.
+et écrit `cover`, `coverAlt` (texte alternatif français) et `coverCredit` (source et licence de
+l'image générée, champ `credit` de l'entrée, L86) dans le front matter de la fiche.
 Une entrée `"branchee": false` (tout le bestiaire depuis le 19-11-2026, L63) est gardée pour être refaite
 mais n'est pas posée sur sa fiche : passer `branchee` à true (ou retirer le champ) pour la rebrancher.
 Le recadrage garde le centre (ou la hauteur `cadre` de l'entrée : 0 = haut, 1 = bas ; et la position
@@ -33,11 +34,11 @@ def recadre(img, w, h, cadre, cadre_x=0.5):
     return img.crop((x, y, x + cw, y + ch)).resize((w, h), Image.LANCZOS)
 
 
-def renseigne(md, cover, alt):
+def renseigne(md, cover, alt, credit):
     texte = md.read_text()
     tete, corps = texte.split("\n---\n", 1)
-    tete = re.sub(r'^coverAlt:.*\n?', "", tete + "\n", flags=re.M).rstrip("\n")
-    ligne = f'cover: "{cover}"\ncoverAlt: "{alt}"'
+    tete = re.sub(r'^cover(Alt|Credit):.*\n?', "", tete + "\n", flags=re.M).rstrip("\n")
+    ligne = f'cover: "{cover}"\ncoverAlt: "{alt}"\ncoverCredit: "{credit}"'
     if re.search(r'^cover:', tete, flags=re.M):
         tete = re.sub(r'^cover:.*$', ligne, tete, flags=re.M)
     else:
@@ -60,7 +61,7 @@ def main():
         dest.mkdir(parents=True, exist_ok=True)
         for suffixe, (w, h, q) in TAILLES.items():
             recadre(img, w, h, e.get("cadre", 0.5), e.get("cadre_x", 0.5)).save(dest / f"{fiche}{suffixe}.webp", "WEBP", quality=q, method=6)
-        renseigne(FRONT / "src/content" / section / f"{fiche}.md", f"/illustrations/{section}/{fiche}.webp", e["alt"])
+        renseigne(FRONT / "src/content" / section / f"{fiche}.md", f"/illustrations/{section}/{fiche}.webp", e["alt"], e["credit"])
         print(e["fiche"])
 
 
