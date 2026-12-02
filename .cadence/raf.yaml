@@ -771,7 +771,7 @@ lots:
     created: 2026-11-20
     review: { date: 2026-12-02, verdict: "non conforme : 1 majeur — la borne de 1 000 ms porte sur lever → départ du ClientRouter ; une attente de 1,5 s dans astro:before-preparation passe (mutation M6). Critères 20/20 sous charge, échec si lien cassé, pas de retry : tenus. Rapport tmp/lead/revue-L66.md", commit: null }
     tasks:
-      - { id: t1, title: "entry-card-tap : borner aussi départ → adresse (≈ 2 000 ms) — une attente de 1,5 s dans astro:before-preparation passe aujourd'hui (mutation M6 de la revue, tmp/lead/revue-L66.md)", status: todo }
+      - { id: t1, title: "entry-card-tap : borner aussi départ → adresse (≈ 2 000 ms) — une attente de 1,5 s dans astro:before-preparation passe aujourd'hui (mutation M6 de la revue, tmp/lead/revue-L66.md)", status: done }
   - id: L67
     title: "Menu du codex : les particules du fond passent sous la barre latérale transparente et font tomber les liens jusqu'à 1,0:1 (WCAG 1.4.3), déjà en prod — 10 libellés sur 13 sous 4,5:1 sans mousse (tmp/ux-L32-r2.md, hors lot b)"
     status: done
