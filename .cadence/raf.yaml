@@ -711,10 +711,14 @@ lots:
     finished: 2026-11-18
   - id: L62
     title: "Description propre à chaque page (revue UX L61) : toutes les pages du codex, la 404 comprise, partagent la description « Codex de Pandora » — aperçu de lien partagé et résultat de recherche indistincts"
-    status: doing
+    status: done
     estimate: 0.25
     created: 2026-11-18
     started: 2026-12-02
+    review: { date: 2026-12-02, verdict: "conforme — 82 descriptions distinctes ≤ 160 car., og = meta ; 3 mineurs (15 pages < 100 car., coupe « avant… », branche cut<=0 sans test) (tmp/lead/revue-L62.md)", commit: c73344ac42fe7b0fdbc3c89a6d4040ad15afa47b }
+    notes:
+      - { date: 2026-12-02, text: "02-12, revue : 15 pages sous 100 caractères (accueil 69, fire-and-ash 79, ilu 81) — choix éditorial ; « avant » à ajouter aux petits mots retirés en fin de coupe (meta-description.ts:5)" }
+    finished: 2026-12-02
   - id: L63
     title: "Illustrer les Na'vi et la faune elle-même (D-2) : essai d'un modèle local qui suit mieux une description (FLUX.1-schnell, Apache 2.0, RTX 5090) sur ikran, toruk, thanator, direhorse, tulkun et une silhouette na'vi ; garder seulement ce qui ressemble à la créature décrite dans la fiche ; Sylvain choisit sur une planche d'essais avant tout remplacement"
     status: done
