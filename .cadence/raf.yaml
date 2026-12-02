@@ -713,6 +713,7 @@ lots:
     title: "Description propre à chaque page (revue UX L61) : toutes les pages du codex, la 404 comprise, partagent la description « Codex de Pandora » — aperçu de lien partagé et résultat de recherche indistincts"
     status: done
     estimate: 0.25
+    delivered: { date: 2026-12-02, sha: c73344ac42fe7b0fdbc3c89a6d4040ad15afa47b }
     created: 2026-11-18
     started: 2026-12-02
     review: { date: 2026-12-02, verdict: "conforme — 82 descriptions distinctes ≤ 160 car., og = meta ; 3 mineurs (15 pages < 100 car., coupe « avant… », branche cut<=0 sans test) (tmp/lead/revue-L62.md)", commit: c73344ac42fe7b0fdbc3c89a6d4040ad15afa47b }
