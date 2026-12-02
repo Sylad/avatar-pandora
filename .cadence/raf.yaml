@@ -967,10 +967,11 @@ lots:
     finished: 2026-12-02
   - id: L86
     title: "D-3 : légende de source sous les images de tipani, anurai, atmosphere et bioluminescent-night (QA 125e205 : image sans crédit)"
-    status: todo
+    status: doing
     estimate: 1
     visible: true
     created: 2026-12-02
+    started: 2026-12-02
   - id: L87
     title: "Plan de travail public : L54 livré affiché « 0 étape faite sur 1 » (QA 125e205)"
     status: todo
