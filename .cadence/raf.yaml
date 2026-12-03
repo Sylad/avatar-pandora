@@ -883,6 +883,7 @@ lots:
     title: "L75 Vus en passant par L74 : le résumé de /personnages/grace/ affiche des astérisques (« *Pandora Botanical Anatomy* » : Markdown non rendu) ; la mise en lueur de « Pandora » s'applique aussi dans « Pandorapedia » ; un « : » peut se retrouver seul en tête de ligne dans le texte courant, même à 100 % (espace insécable avant la ponctuation haute)"
     status: done
     estimate: 1
+    delivered: { date: 2026-12-03, sha: c1047cac47fc7555258dd406cdca500f1bc814ca }
     created: 2026-11-24
     started: 2026-12-03
     notes:
