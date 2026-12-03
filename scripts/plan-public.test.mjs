@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { publicPlan, parsePublicPlan, loadPublicPlan, publicTitleOf, newsTitlesByLot, checkPublicTitle, planSummary, stepsLabel, RECENT_DONE } from '../frontend/src/lib/plan-public.ts';
+import { publicPlan, parsePublicPlan, loadPublicPlan, publicTitleOf, newsTitlesByLot, checkPublicTitle, publicTitleText, planSummary, stepsLabel, RECENT_DONE } from '../frontend/src/lib/plan-public.ts';
 
 const { parse } = createRequire(new URL('../frontend/package.json', import.meta.url))('yaml');
 
@@ -193,4 +193,12 @@ test('titre de Nouveauté en repli : pour un lot LIVRÉ seulement ; un lot prév
   assert.equal(publicTitleOf({ id: 'L2', title: 'b', public: 'La suite', status: 'todo' }, news), 'La suite');
   assert.equal(publicTitleOf({ id: 'L1', title: 'b', status: 'done' }, news), 'Le codex se lit mieux');
   assert.equal(publicTitleOf({ id: 'L1', title: 'Audit des pages', status: 'done' }, news), undefined, 'lot de processus');
+});
+
+// L76 r3 : un titre public est rendu avec apostrophe typographique et espace insécable avant « : ; ! ? » ; la page et
+// son test passent par la même fonction (le test cherchait le titre littéral, « Fiches : … » l'aurait fait échouer).
+test('publicTitleText : apostrophe typographique, espace insécable avant la ponctuation haute', () => {
+  assert.equal(publicTitleText('Fiches : compléter les crédits'), 'Fiches\u00A0: compléter les crédits');
+  assert.equal(publicTitleText("L'eau vivante ?"), 'L’eau vivante\u202F?');
+  assert.equal(publicTitleText('Titre simple'), 'Titre simple');
 });

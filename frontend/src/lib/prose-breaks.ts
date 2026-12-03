@@ -172,7 +172,8 @@ function headingHtml(open: string, parts: string[]): string {
   const inner = parts
     .map((p) => (p.startsWith('<') ? p : titleSegments(decode(p)).map((s) => (s.word ? `<span class="title-word">${escapeHtml(s.text)}</span>` : escapeHtml(s.text))).join('')))
     .join('');
-  const plain = parts.join('');
+  // Texte d'origine avec la même ponctuation insécable que les boîtes (L76 r3) ; balises intactes.
+  const plain = parts.map((p) => (p.startsWith('<') ? p : frenchSpaces(p))).join('');
   if (inner === plain) return open + inner;
   const withLabel = /\saria-label=/.test(open) ? open : open.replace(/^<([a-z0-9]+)/i, `<$1 aria-label="${escapeHtml(label).replace(/"/g, '&quot;')}"`);
   // Deux versions, comme le titre de la fiche (TitleText `dual`, global.css) : l'original hors du gabarit étroit.

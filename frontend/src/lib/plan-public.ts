@@ -18,6 +18,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
+import { frenchSpaces } from './title-breaks.ts'; // extension : node --test importe ce module tel quel
 
 export type PublicStatus = 'doing' | 'todo' | 'done';
 
@@ -42,6 +43,10 @@ export interface PublicPlan {
 }
 
 /** Nombre de lots livrés affichés (« récemment livré »). */
+/** Titre public tel que la page l'affiche (L76) : apostrophe typographique, espace insécable avant « : ; ! ? ». La page
+ * et son test (plan-page.e2e) passent par elle. */
+export const publicTitleText = (t: string): string => frenchSpaces(t.replace(/'/g, '’'));
+
 export const RECENT_DONE = 8;
 export const PUBLIC_TITLE_MAX = 80;
 

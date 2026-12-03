@@ -49,3 +49,10 @@
 - Mesure : à 100 %, de 390 à 1440 px, la géométrie est identique au commit précédent (18 384 éléments, 15 pages, 0 écart > 0,5 px).
 - Non traité : les ~70 fiches du codex (h1 `entry-title` et intertitres du Markdown) ont le même défaut à 320 px 175 et 200 %. Le texte courant de Nouveautés garde deux mots cassés par `anywhere` à 320 px 200 %.
 - Tests : `scripts/title-breaks-pages.e2e.test.mjs` (P1 : coupures et défilement de 320 à 390 px, texte 125 à 200 % ; P2 : copier et noms accessibles ; P3 : rien ne change à 100 %), `title-breaks.test.mjs` (titleSegments, noms propres), C3 de `title-breaks.e2e.test.mjs` (150 % ajouté).
+
+## Ponctuation haute dans les titres `dual` (L76, 3e passe)
+
+- Écrans : h1 des fiches (« Avatar : Fire and Ash (2025) ») et intertitres du Markdown (« Morphologie : l’architecture du prédateur ailé »), dans leur version d’origine `.title-plain`, celle qu’on voit dès 17,5 em de gabarit (390 et 1440 px au réglage normal).
+- Décision : les deux versions d’un titre `dual` portent la même espace insécable avant « : ; ! ? » — `plainTitle` (`lib/title-breaks.ts`, titre anglais intact) pour `TitleText`, `frenchSpaces` sur les morceaux de texte de `headingHtml` (`lib/prose-breaks.ts`). Le nom accessible (`aria-label`) garde le texte d’origine.
+- Plan de travail : titre public rendu par `publicTitleText` (`lib/plan-public.ts`), partagé par la page et par `plan-page.e2e.test.mjs`.
+- Tests : T3 de `prose-typography.e2e.test.mjs` lit désormais aussi `.title-plain` (7 pages rougissaient sans le correctif) ; `plainTitle`, `publicTitleText` et l’intertitre à deux versions dans les tests unitaires.

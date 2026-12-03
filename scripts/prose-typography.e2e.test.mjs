@@ -125,9 +125,10 @@ test('T3 — ponctuation haute jamais précédée d\'une espace sécable, jamais
     const r = await page.evaluate(() => {
       const breakable = [];
       const lineStart = [];
-      // Tout le texte de la page, contenu des balises de code et version masquée d'un titre `dual` exceptés.
+      // Tout le texte de la page, contenu des balises de code excepté — les DEUX versions d'un titre `dual` comprises
+      // (L76 r3 : `.title-plain`, exclue jusque-là, est celle qu'on voit dès 17,5 em de gabarit, 390 px compris).
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-        acceptNode: (n) => (n.parentElement.closest('code, pre, script, style, svg, template, textarea, .title-plain') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+        acceptNode: (n) => (n.parentElement.closest('code, pre, script, style, svg, template, textarea') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
       });
       const nodes = [];
       while (walker.nextNode()) nodes.push(walker.currentNode);

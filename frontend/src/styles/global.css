@@ -325,7 +325,9 @@
    (plus de 17,5 em) : sans conteneur `eywa-codex` reconnu, le titre reste coupé à ses syllabes, avec un trait. Avant L78,
    c'était l'inverse : la feuille de CodexLayout (qui déclarait le conteneur) refusée une fois par le serveur, le QA de
    L74 a vu « Avata|r », « producti|on » et « synopsi|s » sans trait à 320 px texte 200 % (/films/avatar-2009/).
-   Conteneur ci-dessous, dans la même feuille que les règles qui en dépendent. Même rendu qu'avant quand tout est chargé. */
+   Conteneur ci-dessous, dans la même feuille que les règles qui en dépendent. Même rendu qu'avant quand tout est chargé.
+   L76 r3 — les deux versions portent la même espace insécable avant « : ; ! ? » (`plainTitle`, `headingHtml`) : la
+   version d'origine, affichée ici dès 17,5 em (390 px compris), ne laisse jamais le « : » tomber en tête de ligne. */
 .title-plain {
   display: none;
 }

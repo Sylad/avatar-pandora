@@ -11,9 +11,10 @@
  * (`.title-boxed`), l'une ou l'autre affichée selon le gabarit (global.css, seuil de 17,5 em). Les boîtes ne servent
  * que dans un gabarit étroit pour son texte ; ailleurs, même en `display: contents`, elles changeaient l'arrondi d'une
  * ligne pleine au pixel près (« Iknimaya — Le chemin vers le ciel », 499 px pour 499, passait sur deux lignes à 1024 px).
+ * Les deux versions ont la même ponctuation insécable (`plainTitle`, L76 r3).
  * Copie (L79) : seule la version affichée va dans le HTML du presse-papier (lib/soft-hyphen-copy.ts, `cloneShown`).
  */
-import { titleSegments, type SegmentOptions } from '../lib/title-breaks';
+import { plainTitle, titleSegments, type SegmentOptions } from '../lib/title-breaks';
 
 interface Props {
   text: string;
@@ -24,7 +25,9 @@ interface Props {
 const { text, section = false, lang, dual = false } = Astro.props;
 const segments = titleSegments(text, { lang, ...(section ? { fallbackBefore: 2 } : {}) });
 const boxed = segments.some((s) => s.word);
+// Texte d'origine, même ponctuation insécable que les boîtes (L76 r3).
+const plain = plainTitle(text, { lang });
 ---
 {dual && boxed
-  ? <Fragment><span class="title-plain">{text}</span><span class="title-boxed">{segments.map((s) => (s.word ? <span class="title-word">{s.text}</span> : s.text))}</span></Fragment>
-  : dual ? text : segments.map((s) => (s.word ? <span class="title-word">{s.text}</span> : s.text))}
+  ? <Fragment><span class="title-plain">{plain}</span><span class="title-boxed">{segments.map((s) => (s.word ? <span class="title-word">{s.text}</span> : s.text))}</span></Fragment>
+  : dual ? plain : segments.map((s) => (s.word ? <span class="title-word">{s.text}</span> : s.text))}

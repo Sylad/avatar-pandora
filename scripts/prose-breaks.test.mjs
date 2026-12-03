@@ -44,6 +44,26 @@ test('proseHtml : intertitre en deux versions, boîtes de mots coupables, nom ac
   assert.ok(!proseHtml('<h2>Neytiri</h2>').includes(SHY));
 });
 
+// L76 r3 (relecture du 03-12) : la version d'origine d'un intertitre (`.title-plain`, affichée dès 17,5 em de gabarit,
+// donc à 390 px) gardait « Morphologie : l'architecture… » avec une espace sécable : le « : » pouvait tomber en tête
+// de ligne. Les deux versions portent la même espace insécable que le texte courant.
+test('proseHtml : intertitre, espace insécable avant « : ; ! ? » dans les DEUX versions', () => {
+  const out = proseHtml("<h2>Morphologie : l'architecture du prédateur ailé</h2>");
+  const plain = out.match(/<span class="title-plain">([^]*?)<\/span><span class="title-boxed">/)?.[1];
+  const boxed = out.match(/<span class="title-boxed">([^]*)<\/span><\/h2>$/)?.[1];
+  assert.ok(plain && boxed, out);
+  assert.ok(plain.startsWith('Morphologie\u00A0: '), plain);
+  assert.ok(boxed.includes('gie\u00A0:</span>'), boxed);
+  assert.ok(!/ [:;!?]/.test(out.replace(/aria-label="[^"]*"/, '')), out); // texte rendu (le nom accessible n'est pas affiché)
+  // Point d'interrogation : U+202F, comme le texte courant.
+  assert.match(proseHtml('<h2>Pourquoi la bioluminescence ?</h2>'), /<span class="title-plain">Pourquoi la bioluminescence\u202F\?<\/span>/);
+  // Intertitre sans coupure : une seule version, déjà insécable (pas de doublon inutile).
+  assert.equal(proseHtml('<h3>Vie : mort</h3>'), '<h3>Vie\u00A0: mort</h3>');
+  // Déjà insécable, ou rien avant le « : » : inchangé.
+  assert.equal(proseHtml('<h3>Vie\u00A0: mort</h3>'), '<h3>Vie\u00A0: mort</h3>');
+  assert.equal(proseHtml('<h3>Vie: mort</h3>'), '<h3>Vie: mort</h3>');
+});
+
 // L74 r1 (revue UX, M1) : la césure du navigateur coupait les noms de personnes du texte courant (« Qua-ritch »,
 // « Ron-gloa » dans l'entrée L74 elle-même, à 320 px texte 200 %).
 const names = (t) => proseSegments(t).map((s) => (s.name ? `{${s.text}}` : s.word ? `[${s.text}]` : s.text)).join('');

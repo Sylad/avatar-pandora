@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { formatDay } from '../frontend/src/lib/format-date.mjs';
 import { DIST, setupBrowser } from './lib/e2e-dist.mjs';
-import { RECENT_DONE, newsTitlesByLot, publicTitleOf } from '../frontend/src/lib/plan-public.ts';
+import { RECENT_DONE, newsTitlesByLot, publicTitleOf, publicTitleText } from '../frontend/src/lib/plan-public.ts';
 
 const require = createRequire(new URL('../frontend/package.json', import.meta.url));
 const { parse } = require('yaml');
@@ -103,7 +103,7 @@ test('trois sections titrées ; tous les lots en cours et prévus, dans l’ordr
     // Ordre du plan, un lot par titre public (le premier).
     const firsts = shown(status).filter((l, i, all) => all.findIndex((x) => publicTitle(x) === publicTitle(l)) === i);
     assert.deepEqual(ids, firsts.map((l) => l.id), status);
-    for (const l of shown(status)) assert.ok(page.includes(publicTitle(l).replace(/'/g, '’')), `${l.id} : titre public absent`);
+    for (const l of shown(status)) assert.ok(page.includes(publicTitleText(publicTitle(l))), `${l.id} : titre public absent`);
   }
   const done = [...page.matchAll(/<li[^>]*class="plan-lot" data-status="done"[^>]*data-id="([^"]+)"/g)].map((m) => m[1]);
   assert.ok(done.length > 0 && done.length <= RECENT_DONE, `${done.length} lots livrés affichés`);

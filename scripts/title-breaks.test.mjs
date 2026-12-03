@@ -11,7 +11,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { EN_EXCEPTIONS, EXCEPTIONS, addressParts, frenchSpaces, MIN_AFTER, MIN_BEFORE, SOFT_HYPHEN, syllableBreaks, titleBreaks, titleSegments } from '../frontend/src/lib/title-breaks.ts';
+import { EN_EXCEPTIONS, EXCEPTIONS, addressParts, frenchSpaces, MIN_AFTER, MIN_BEFORE, plainTitle, SOFT_HYPHEN, syllableBreaks, titleBreaks, titleSegments } from '../frontend/src/lib/title-breaks.ts';
 
 const show = (s) => s.replaceAll(SOFT_HYPHEN, '-');
 const HERO = { fallbackBefore: 2 };
@@ -174,4 +174,17 @@ test('L74 — adresse : nom et domaine, sans trait ajouté', () => {
   assert.deepEqual(addressParts('refactoringui.com', ['refactoring', 'ui']), ['refactoring', 'ui', '.com']);
   assert.deepEqual(addressParts('refactoringui.com', ['refactor', 'ui']), ['refactoringui', '.com']);
   assert.deepEqual(addressParts('refactoringui.com', ['refactoringui']), ['refactoringui', '.com']);
+});
+
+// L76 r3 : texte d'origine d'un titre `dual` (TitleText, `.title-plain`), même ponctuation que sa version en boîtes.
+test('plainTitle : espace insécable avant « : ; ! ? » en français, titre anglais intact', () => {
+  assert.equal(plainTitle('Avatar : Fire and Ash (2025)'), 'Avatar\u00A0: Fire and Ash (2025)');
+  assert.equal(plainTitle('Vraiment ? Oui !'), 'Vraiment\u202F? Oui\u202F!');
+  assert.equal(plainTitle('Sans ponctuation'), 'Sans ponctuation');
+  assert.equal(plainTitle('Avatar: The Way of Water', { lang: 'en' }), 'Avatar: The Way of Water');
+  assert.equal(plainTitle('What ? Now', { lang: 'en' }), 'What ? Now');
+  // Même texte que la version en boîtes, U+00AD retirés.
+  for (const t of ['Avatar : Fire and Ash (2025)', 'Iknimaya — Le chemin vers le ciel ; suite ?']) {
+    assert.equal(plainTitle(t), titleSegments(t).map((s) => s.text).join('').replaceAll('\u00AD', ''));
+  }
 });

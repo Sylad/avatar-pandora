@@ -235,6 +235,15 @@ export function frenchSpaces(title: string): string {
   return title.replace(/[ \t\r\n]+([:;!?])/g, (_, p: string) => (p === ':' ? '\u00A0' : '\u202F') + p);
 }
 
+/**
+ * L76 r3 — texte d'origine d'un titre (version `.title-plain` d'un titre `dual`, TitleText) : la même ponctuation que sa
+ * version en boîtes (espace insécable avant « : ; ! ? »), sauf un titre anglais, laissé tel quel. Sans elle, la version
+ * affichée dès 17,5 em de gabarit (390 px compris) gardait « Avatar : Fire and Ash » sécable.
+ */
+export function plainTitle(title: string, options: Pick<SegmentOptions, 'lang'> = {}): string {
+  return options.lang === 'en' ? title : frenchSpaces(title);
+}
+
 export function titleSegments(title: string, options: SegmentOptions = {}): TitleSegment[] {
   const out: TitleSegment[] = [];
   const push = (text: string, word: boolean) => {
@@ -242,7 +251,7 @@ export function titleSegments(title: string, options: SegmentOptions = {}): Titl
     if (last && !last.word && !word) last.text += text;
     else if (text) out.push({ text, word });
   };
-  const text = options.lang === 'en' ? title : frenchSpaces(title);
+  const text = plainTitle(title, options);
   for (const token of text.split(/( +)/)) {
     if (/^ *$/.test(token)) { push(token, false); continue; }
     for (const part of token.split(/(?<=[-‐])(?=.)/u)) {

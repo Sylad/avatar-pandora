@@ -16,8 +16,7 @@ import CodexLayout from '../layouts/CodexLayout.astro';
 import MetaHeader from '../components/MetaHeader.astro';
 import FrDate from '../components/FrDate.astro';
 import TitleText from '../components/TitleText.astro';
-import { frenchSpaces } from '../lib/title-breaks';
-import { loadPublicPlan, planSummary, stepsLabel, RECENT_DONE, type PublicLot } from '../lib/plan-public';
+import { loadPublicPlan, planSummary, publicTitleText, stepsLabel, RECENT_DONE, type PublicLot } from '../lib/plan-public';
 import news from '../../public/nouveautes-data/nouveautes.json';
 
 // Build lancé depuis frontend/ (npm run build ; Cloudflare Pages : racine du dépôt,
@@ -28,7 +27,7 @@ const summary = planSummary(plan.counts);
 
 // Apostrophes typographiques (’) : un titre repris d'une Nouveauté peut en porter de droites ; espace insécable avant
 // « : ; ! ? » (L76).
-const typo = (t: string) => frenchSpaces(t.replace(/'/g, '’'));
+const typo = publicTitleText;
 
 const sections: { id: string; title: string; intro: string; lots: PublicLot[]; empty: string; news?: boolean }[] = [
   { id: 'en-cours', title: 'En cours', intro: 'Ce qui pousse en ce moment dans le codex.', lots: plan.doing, empty: 'Rien en cours pour l’instant.' },
