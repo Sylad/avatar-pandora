@@ -881,12 +881,15 @@ lots:
     created: 2026-11-24
   - id: L76
     title: "L75 Vus en passant par L74 : le résumé de /personnages/grace/ affiche des astérisques (« *Pandora Botanical Anatomy* » : Markdown non rendu) ; la mise en lueur de « Pandora » s'applique aussi dans « Pandorapedia » ; un « : » peut se retrouver seul en tête de ligne dans le texte courant, même à 100 % (espace insécable avant la ponctuation haute)"
-    status: doing
+    status: done
     estimate: 1
     created: 2026-11-24
     started: 2026-12-03
     notes:
       - { date: 2026-12-03, text: "03-12 15 h 48 : relecture symétrique non conforme (Claude et Codex convergents : ponctuation haute sécable sur /langue/, /about/, /videos/, /plan-de-travail/, crédits ; Codex : dernière tentative e2e muette). 2e passe sur dark-blue, pièce tmp/lead/essai-codex/ap-L76/corrections-L76-r2.md" }
+    review: { date: 2026-12-03, verdict: "conforme — 3e passe 3c49201 : Claude conforme (1 mineur : commentaire RECENT_DONE déplacé, plan-public.ts:45) et Codex conforme ; 468 titres sur 87 pages sans U+0020 avant ponctuation haute, T3 rouge sans le correctif ; porte verte à 3c49201", commit: 3c492011f67c44cad1e2aa8465cb23b90515d0ab }
+    ux: { date: 2026-12-03, verdict: "conforme — captures 390 et 1440 (films/fire-and-ash, bestiaire/ikran) : titres à deux-points sans signe seul en tête de ligne, rendu inchangé ailleurs ; tmp/lead/ux-ap-L76/" }
+    finished: 2026-12-03
   - id: L77
     title: "Suites de L74 : ajouter à PERSON_NAMES Rodriguez, Flatters, Michelle, Giovanni et Mo'at'ite (règle du CLAUDE.md, aucun coupé aujourd'hui) ; réduire les 25 suites de 4 à 6 coupures en fin de ligne (pire : /flore/unobtainium/ à 320 px et 200 %, usage typographique : 3 au plus)"
     status: done
