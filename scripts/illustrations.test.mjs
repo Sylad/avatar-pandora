@@ -380,13 +380,13 @@ test('R7 — site construit : la carte charge la taille carte, la fiche décrit 
     return imgs.filter((i) => !i.naturalWidth).map((i) => i.getAttribute('src'));
   });
   assert.deepEqual(cassees, []);
-  assert.equal((await page.locator('main .section-credit').innerText()).trim(), `Images des créatures : ${CREDIT}`);
+  assert.equal((await page.locator('main .section-credit').innerText()).trim(), `Images des créatures\u00A0: ${CREDIT}`);
   assert.equal(await page.locator('.section-hero img').count(), 0);
 
   // L64 : chaque liste dont les cartes montrent des images des films porte la ligne de crédit.
   for (const s of ['pandora', 'clans', 'flore', 'engins', 'films', 'personnages']) {
     await page.goto(`${env.base}/${s}/`, { waitUntil: 'load' });
-    assert.match((await page.locator('main .section-credit').innerText()).trim(), new RegExp(`^Images officielles des films.* : ${CREDIT}$`), `${s} : crédit sous la liste`);
+    assert.match((await page.locator('main .section-credit').innerText()).trim(), new RegExp(`^Images officielles des films.*\u00A0: ${CREDIT}$`), `${s} : crédit sous la liste`);
   }
 
   const bare = entries.find((x) => !isIllustration(x.cover));

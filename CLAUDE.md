@@ -254,7 +254,11 @@ Typographie du texte courant (L76) : résumé d'une fiche (`summary` du front ma
 (`lib/prose-breaks.ts`, via `ProseText.astro`) en tête de fiche ET sur sa carte (`EntryCard`) : emphase Markdown `*…*`,
 `_…_`, `**…**` en `<em>`/`<strong>` (« *Pandora Botanical Anatomy* », Grace, montrait ses astérisques), en romain dans le
 résumé déjà italique. Espace insécable avant « : ; ! ? » au build dans tout le texte courant (`frenchSpaces` de
-`lib/title-breaks.ts`, repris par `proseHtml` et `proseInlineHtml` : U+00A0 devant « : », U+202F devant les autres).
+`lib/title-breaks.ts`, repris par `proseHtml` et `proseInlineHtml` : U+00A0 devant « : », U+202F devant les autres) ET
+dans tout texte de toutes les pages (2e passe de L76) : texte écrit à la main dans un `.astro` en `&nbsp;:` / `&#8239;?`
+(À propos, Langue), données passées par `frenchSpaces` (descriptions des vidéos, titres du Plan de travail, titre et
+`aria-label` des cartes, phrase d'heure du ciel), `&nbsp;:` dans `SectionCredit` et le libellé caché de « Copier le lien ».
+T3 parcourt TOUTES les pages de `dist/` (aucune liste à la main) : une page oubliée rougit.
 Lueur des termes du lore (`lib/bio-terms.ts`, passée au script de CodexLayout par `define:vars`) : mots entiers seulement,
 « s » de pluriel compris (jamais « Pandora » dans « Pandorapedia »). Contrôlé par `scripts/prose-typography.e2e.test.mjs`,
 `bio-terms.test.mjs` et `prose-breaks.test.mjs`.

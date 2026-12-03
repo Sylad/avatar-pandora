@@ -31,10 +31,11 @@ function serveDist() {
 // (`net::ERR_NETWORK_CHANGED` : conteneurs d'autres runs qui naissent ou meurent sur Big-Blue). La page se
 // chargeait alors sans sa feuille ou sans un module (porte de L76 : mousse jamais montée, « plai-nes » césuré au
 // réglage normal faute de la règle `hyphens: none`) — un défaut de la machine, pas du site. `goto` est rejoué (3 fois
-// au plus) si la navigation ou une requête de la page a échoué ainsi ; toute autre requête perdue reste une erreur
-// visible du test (diagnostic), jamais rejouée.
+// au plus) si la navigation ou une requête de la page a échoué ainsi ; si la 3e tentative perd encore une requête, `goto`
+// échoue avec la liste des requêtes perdues (jamais le 200 d'une page amputée rendu en silence). Toute autre requête
+// perdue reste une erreur visible du test (diagnostic), jamais rejouée.
 const NETWORK_CHANGED = /ERR_NETWORK_CHANGED/;
-function guardNetwork(page, t) {
+export function guardNetwork(page, t) {
   if (page.__eywaGuarded) return;
   page.__eywaGuarded = true;
   const goto = page.goto.bind(page);
@@ -50,7 +51,11 @@ function guardNetwork(page, t) {
       page.on('requestfailed', onFail);
       try {
         const res = await goto(url, options);
-        if (!lost.length || attempt >= 3) return res;
+        if (!lost.length) return res;
+        // Dernière tentative encore amputée : la page servie n'est pas celle du site, le dire au lieu de rendre son 200.
+        if (attempt >= 3) {
+          throw new Error(`réseau de la machine changé à chaque tentative (${attempt}) : ${url} chargée sans ${lost.length} requête(s) — ${lost.join(', ')}`);
+        }
         t.diagnostic(`réseau de la machine changé, ${url} rechargée (${lost.length} requête(s) perdue(s))`);
       } catch (e) {
         if (!NETWORK_CHANGED.test(String(e?.message)) || attempt >= 3) throw e;

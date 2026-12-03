@@ -14,5 +14,5 @@ const { entries, label = 'Images des films' } = Astro.props;
 const credits = [...new Set(entries.map((e) => e.data.coverCredit).filter((c) => c?.startsWith('©')))];
 ---
 {credits.length > 0 && (
-  <p class="section-credit mt-6 text-xs text-eywa-text-muted font-body">{label} : {credits.join(', ')}</p>
+  <p class="section-credit mt-6 text-xs text-eywa-text-muted font-body">{label}&nbsp;: {credits.join(', ')}</p>
 )}

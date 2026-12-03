@@ -64,10 +64,10 @@ export function skyLayers(n: number) {
   };
 }
 
-/** Phrase d'état du sélecteur : « 13 h 49 chez toi : plein jour ». */
+/** Phrase d'état du sélecteur : « 13 h 49 chez toi : plein jour », espace insécable avant « : » (L76). */
 export function nowLabel(date: Date, n: number): string {
   const mm = String(date.getMinutes()).padStart(2, '0');
-  return `${date.getHours()} h ${mm} chez toi : ${phaseLabel(n).toLowerCase()}`;
+  return `${date.getHours()} h ${mm} chez toi\u00A0: ${phaseLabel(n).toLowerCase()}`;
 }
 
 /**

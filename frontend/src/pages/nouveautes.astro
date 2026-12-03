@@ -15,6 +15,7 @@ import FrDate from '../components/FrDate.astro';
 import TitleText from '../components/TitleText.astro';
 import { captureAlt } from '../lib/news-alt';
 import { proseHtml } from '../lib/prose-breaks';
+import { frenchSpaces } from '../lib/title-breaks';
 import news from '../../public/nouveautes-data/nouveautes.json';
 
 interface NewsEntry {
@@ -74,7 +75,7 @@ const pngSize = (rel: string) => {
                     <span class="news-copy-label is-hidden" data-for="ok">Lien copié</span>
                     <span class="news-copy-label is-hidden" data-for="ko">Lien dans l’adresse</span>
                   </span>
-                  <span class="sr-only">Copier le lien : {e.title}</span>
+                  <span class="sr-only">Copier le lien&nbsp;: {frenchSpaces(e.title)}</span>
                 </button>
               </p>
               <h2 id={`${e.slug}-titre`} aria-label={e.title}><TitleText text={e.title} /></h2>

@@ -107,7 +107,7 @@ test('jour et nuit (L35)', { timeout: 600_000 }, async (t) => {
     const panel = page.locator('#eywa-sky-panel');
     await panel.waitFor({ state: 'visible' });
     assert.equal(await btn.getAttribute('aria-expanded'), 'true');
-    assert.match(await panel.innerText(), /13 h 00 chez toi : plein jour/);
+    assert.match(await panel.innerText(), /13 h 00 chez toi\u00A0: plein jour/);
     // Le focus est sur le choix courant ; les flèches changent de choix (radios natifs).
     assert.equal(await page.evaluate(() => document.activeElement?.value), 'auto');
     await page.keyboard.press('ArrowDown'); // jour

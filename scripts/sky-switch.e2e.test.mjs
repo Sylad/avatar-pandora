@@ -62,7 +62,7 @@ test('réglage jour et nuit : panneau dans la fenêtre, ordre du focus, rien de 
         // Tout le panneau se lit sans le faire défiler (pas de défilement interne) ; chaque choix et la
         // phrase d'heure dans la fenêtre ET dans la partie visible du panneau, tels qu'ouverts.
         const now = await page.locator('[data-sky-now]').innerText();
-        if (!/23 h 30 chez toi : nuit noire/.test(now)) failures.push(`${tag} : phrase d'heure « ${now} »`);
+        if (!/23 h 30 chez toi\u00A0: nuit noire/.test(now)) failures.push(`${tag} : phrase d'heure « ${now} »`);
         const over = await panel.evaluate((p) => p.scrollHeight - p.clientHeight);
         if (over > 1) failures.push(`${tag} : panneau à faire défiler (${over} px cachés)`);
         const pb = await panel.evaluate((p) => { const r = p.getBoundingClientRect(); return { top: r.top + p.clientTop, bottom: r.top + p.clientTop + p.clientHeight }; });

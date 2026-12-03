@@ -4,6 +4,7 @@ import CodexLayout from '../layouts/CodexLayout.astro';
 import SectionHero from '../components/SectionHero.astro';
 import TitleText from '../components/TitleText.astro';
 import { thumbFor, maxresFor } from '../lib/video-thumb';
+import { frenchSpaces } from '../lib/title-breaks';
 
 const channels = await getCollection('videosChannels');
 channels.sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
@@ -55,7 +56,7 @@ const typeLabel: Record<string, string> = {
           <span class="channel-card__body">
             <span class="channel-card__name">{c.data.name}<span class="sr-only"> (nouvel onglet)</span></span>
             <span class="channel-card__lang">{c.data.lang}</span>
-            <span class="channel-card__desc">{c.data.description}</span>
+            <span class="channel-card__desc">{frenchSpaces(c.data.description)}</span>
           </span>
         </a>
         </li>
@@ -111,7 +112,7 @@ const typeLabel: Record<string, string> = {
                 <span class="video-card__lang">{v.data.lang}</span>
                 <span class="sr-only">, {typeLabel[v.data.type] ?? v.data.type}</span>
               </div>
-              <p class="video-card__desc">{v.data.description}</p>
+              <p class="video-card__desc">{frenchSpaces(v.data.description)}</p>
             </div>
           </a>
           </li>
@@ -133,7 +134,7 @@ const typeLabel: Record<string, string> = {
             <span class="channel-link__avatar" aria-hidden="true">{c.data.avatar}</span>
             <span class="channel-link__name">{c.data.name}<span class="sr-only"> (nouvel onglet)</span></span>
             <span class="channel-link__lang">{c.data.lang}</span>
-            <span class="channel-link__desc">{c.data.description}</span>
+            <span class="channel-link__desc">{frenchSpaces(c.data.description)}</span>
           </a>
         </li>
       ))}

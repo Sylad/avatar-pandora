@@ -46,8 +46,8 @@ test('réglage : auto par défaut, jour et nuit fixes quelle que soit l’heure'
 
 test('libellés du prototype, et phrase d’état « 13 h 05 chez toi : plein jour »', () => {
   assert.deepEqual([0, 0.3, 0.5, 0.72, 0.95].map(phaseLabel), ['Plein jour', 'Fin d’après-midi', 'Crépuscule', 'Tombée de la nuit', 'Nuit noire']);
-  assert.equal(nowLabel(new Date(2026, 10, 22, 13, 5), 0), '13 h 05 chez toi : plein jour');
-  assert.equal(nowLabel(new Date(2026, 10, 22, 23, 40), 1), '23 h 40 chez toi : nuit noire');
+  assert.equal(nowLabel(new Date(2026, 10, 22, 13, 5), 0), '13 h 05 chez toi\u00A0: plein jour');
+  assert.equal(nowLabel(new Date(2026, 10, 22, 23, 40), 1), '23 h 40 chez toi\u00A0: nuit noire');
 });
 
 test('calques : formules du prototype (section 04), rien de jour, tout la nuit', () => {

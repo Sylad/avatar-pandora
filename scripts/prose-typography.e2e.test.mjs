@@ -3,13 +3,14 @@
 //      jamais d'astérisques à l'écran : en tête de fiche et sur la carte de la liste.
 // T2 : la lueur des termes du lore (`.bio-term`, CodexLayout) ne s'allume jamais à l'intérieur d'un autre mot
 //      (« Pandora » dans « Pandorapedia », « Ilu » dans « dilué »).
-// T3 : aucun « : ; ? ! » précédé d'une espace sécable dans le texte courant des fiches et des Nouveautés (il pouvait se
-//      retrouver seul en tête de ligne, « froideur / : c'est ») ; mesuré aussi en page : aucune ligne qui commence par
-//      l'un d'eux.
+// T3 : aucun « : ; ? ! » précédé d'une espace sécable dans le texte de TOUTES les pages construites (parcours de dist/,
+//      pas une liste à la main : une page oubliée rougit ; 2e passe de L76, /langue/, /about/, /videos/, crédits des
+//      listes) — il pouvait se retrouver seul en tête de ligne, « froideur / : c'est » ; mesuré aussi en page : aucune
+//      ligne qui commence par l'un d'eux.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { DIST, setupBrowser, nextFrames } from './lib/e2e-dist.mjs';
 
 const SECTIONS = ['pandora', 'clans', 'bestiaire', 'flore', 'personnages', 'films', 'engins'];
@@ -22,6 +23,20 @@ function fiches() {
     }
   }
   return out;
+}
+
+// Toutes les pages HTML de dist/, en adresses servies (« /about/ », « /404.html »).
+function allPages(dir = DIST) {
+  const out = [];
+  for (const d of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, d.name);
+    if (d.isDirectory()) out.push(...allPages(p));
+    else if (d.name.endsWith('.html')) {
+      const rel = relative(DIST, p).split(sep).join('/');
+      out.push(rel === 'index.html' ? '/' : rel.endsWith('/index.html') ? `/${rel.slice(0, -'index.html'.length)}` : `/${rel}`);
+    }
+  }
+  return out.sort();
 }
 
 test('T1 — résumé de /personnages/grace/ : italique rendu, aucun astérisque (fiche et carte)', { timeout: 120_000 }, async (t) => {
@@ -97,49 +112,54 @@ test('T2 — la lueur d\'un terme du lore ne s\'allume jamais au milieu d\'un mo
   assert.ok(pedia > 5, `blocs qui citent Pandorapedia : ${pedia}`);
 });
 
-test('T3 — ponctuation haute jamais précédée d\'une espace sécable, jamais en tête de ligne (fiches, Nouveautés)', { timeout: 600_000 }, async (t) => {
+test('T3 — ponctuation haute jamais précédée d\'une espace sécable, jamais en tête de ligne (toutes les pages)', { timeout: 900_000 }, async (t) => {
   const env = await setupBrowser(t);
   if (!env) return;
+  const pages = allPages();
+  assert.ok(pages.length >= 80, `pages trouvées dans dist/ : ${pages.length}`);
   const page = await env.browser.newPage({ viewport: { width: 390, height: 900 } });
-  for (const url of [...fiches(), '/nouveautes/']) {
+  const failures = [];
+  for (const url of pages) {
     await page.goto(`${env.base}${url}`, { waitUntil: 'load' });
     await nextFrames(page);
     const r = await page.evaluate(() => {
-      const roots = [...document.querySelectorAll('.entry-summary, .entry-body, .news-body')];
       const breakable = [];
       const lineStart = [];
-      for (const root of roots) {
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-          acceptNode: (n) => (n.parentElement.closest('code, pre, script, style, svg, .title-plain') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
-        });
-        const nodes = [];
-        while (walker.nextNode()) nodes.push(walker.currentNode);
-        // Texte suivi à travers les balises (« </em> : »).
-        let prev = '';
-        for (const n of nodes) {
-          const s = n.data;
-          for (let i = 0; i < s.length; i++) {
-            if (!/[:;!?]/.test(s[i])) continue;
-            const before = i > 0 ? s[i - 1] : prev;
-            if (/[ \t\n\r]/.test(before)) breakable.push(`${s.slice(Math.max(0, i - 20), i + 10)}`);
-            // Géométrie : la ponctuation est-elle la première chose de sa ligne ?
-            const range = document.createRange();
-            range.setStart(n, i);
-            range.setEnd(n, i + 1);
-            const box = range.getClientRects()[0];
-            if (!box || box.width === 0) continue;
-            const blockLeft = n.parentElement.closest('p, li, blockquote, h2, h3, h4, div').getBoundingClientRect().left;
-            const prevRange = document.createRange();
-            if (i > 0) { prevRange.setStart(n, i - 1); prevRange.setEnd(n, i); }
-            const prevBox = i > 0 ? prevRange.getClientRects()[0] : null;
-            if (prevBox && prevBox.top < box.top - 2 && box.left - blockLeft < 4) lineStart.push(s.slice(Math.max(0, i - 20), i + 10));
-          }
-          if (s.length) prev = s[s.length - 1];
+      // Tout le texte de la page, contenu des balises de code et version masquée d'un titre `dual` exceptés.
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode: (n) => (n.parentElement.closest('code, pre, script, style, svg, template, textarea, .title-plain') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+      });
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      // Texte suivi à travers les balises (« </em> : »).
+      let prev = '';
+      for (const n of nodes) {
+        const s = n.data;
+        for (let i = 0; i < s.length; i++) {
+          if (!/[:;!?]/.test(s[i])) continue;
+          const before = i > 0 ? s[i - 1] : prev;
+          if (/[ \t\n\r]/.test(before)) breakable.push(`${s.slice(Math.max(0, i - 20), i + 10)}`.replace(/\s+/g, ' '));
+          // Géométrie : la ponctuation est-elle la première chose de sa ligne ?
+          const range = document.createRange();
+          range.setStart(n, i);
+          range.setEnd(n, i + 1);
+          const box = range.getClientRects()[0];
+          if (!box || box.width === 0) continue;
+          const block = n.parentElement.closest('p, li, blockquote, h1, h2, h3, h4, dd, dt, td, th, figcaption, div');
+          if (!block) continue;
+          const blockLeft = block.getBoundingClientRect().left;
+          const prevRange = document.createRange();
+          if (i > 0) { prevRange.setStart(n, i - 1); prevRange.setEnd(n, i); }
+          const prevBox = i > 0 ? prevRange.getClientRects()[0] : null;
+          if (prevBox && prevBox.top < box.top - 2 && box.left - blockLeft < 4) lineStart.push(s.slice(Math.max(0, i - 20), i + 10));
         }
+        if (s.length) prev = s[s.length - 1];
       }
       return { breakable, lineStart };
     });
-    assert.deepEqual(r.breakable, [], `${url} : espace sécable avant une ponctuation haute`);
-    assert.deepEqual(r.lineStart, [], `${url} : ponctuation haute en tête de ligne`);
+    if (r.breakable.length) failures.push(`${url} : espace sécable avant une ponctuation haute (${r.breakable.length}) : ${JSON.stringify(r.breakable)}`);
+    if (r.lineStart.length) failures.push(`${url} : ponctuation haute en tête de ligne : ${JSON.stringify(r.lineStart)}`);
   }
+  // Toutes les pages fautives d'un coup, pas seulement la première.
+  assert.deepEqual(failures, []);
 });
