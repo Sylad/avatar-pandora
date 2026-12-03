@@ -8,6 +8,7 @@ interface Props {
 import CoverFallback from './CoverFallback.astro';
 import { coverCardSrc, isIllustration, ILLUSTRATION_SIZES } from '../lib/cover';
 import { titleBreaks } from '../lib/title-breaks';
+import ProseText from './ProseText.astro';
 
 const { href, title, summary, cover } = Astro.props;
 // Image hébergée par le site ou visuel par défaut (proxy Fandom retiré, L16).
@@ -69,7 +70,7 @@ const spores = Array.from({ length: SPORE_COUNT }, (_, i) => {
   )}
   <div class="entry-card__body">
     <h2 class="entry-card__title" aria-label={title}>{titleBreaks(title)}</h2>
-    <p class="entry-card__summary">{summary}</p>
+    <p class="entry-card__summary"><ProseText text={summary} /></p>
   </div>
 </a>
 

@@ -3,12 +3,14 @@
  * Texte courant (L74) : chaque long mot collé à une espace insécable isolé dans
  * un `<span>` nu, pour que la césure du navigateur puisse le couper avec son trait (lib/prose-breaks.ts). Rendu inchangé
  * quand la césure est éteinte. Noms de personnes en `<span class="prose-name">`, jamais césurés (L74 r1).
+ * L76 : emphase Markdown du texte (résumés du front matter) rendue en `<em>`/`<strong>`, espace insécable avant
+ * « : ; ! ? » (`proseInlineHtml`).
  */
-import { proseSegments, segmentHtml } from '../lib/prose-breaks';
+import { proseInlineHtml } from '../lib/prose-breaks';
 
 interface Props {
   text: string;
 }
 const { text } = Astro.props;
 ---
-<Fragment set:html={proseSegments(text).map(segmentHtml).join('')} />
+<Fragment set:html={proseInlineHtml(text)} />

@@ -1,7 +1,22 @@
 {
   "project": "avatar-pandora",
-  "generated": "2026-12-02 18:08",
+  "generated": "2026-12-03 13:00",
   "entries": [
+    {
+      "slug": "2026-12-03-le-resume-de-grace-retrouve-son-italique",
+      "title": "Le résumé de Grace retrouve son italique",
+      "date": "2026-12-03",
+      "lots": [
+        "L76"
+      ],
+      "captures": [
+        "captures/L76-resume-grace-390.png"
+      ],
+      "alts": [
+        "Au téléphone, le haut de la fiche de Grace Augustine : sous son nom, le résumé en italique, où le titre de son livre « Pandora Botanical Anatomy » est écrit en romain, sans astérisques"
+      ],
+      "html": "<p>Sur la fiche de Grace Augustine, le résumé montrait des astérisques autour du titre de son livre, « Pandora Botanical Anatomy ». Le titre s'affiche maintenant comme un titre d'ouvrage : en romain dans le résumé en italique en tête de fiche, en italique sur sa carte de la liste des personnages.</p>\n<p>La lueur qui allume les mots du lore (« Pandora », « Eywa », « Ikran »…) ne s'allume plus au milieu d'un autre mot : « Pandorapedia » reste éteint. Un pluriel s'allume en entier, « ikrans » compris.</p>\n<p>Dans le texte des fiches et des nouveautés, les deux-points, points-virgules, points d'interrogation et d'exclamation restent collés au mot qui les précède : ils ne se retrouvent plus seuls en début de ligne.</p>"
+    },
     {
       "slug": "2026-12-02-les-quatre-images-d-ambiance-disent-d-ou-elles-viennent",
       "title": "Les quatre images d'ambiance disent d'où elles viennent",

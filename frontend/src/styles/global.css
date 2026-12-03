@@ -131,6 +131,10 @@
   Hors de la règle en couche de .entry-body / .news-body, qu'il doit battre. Au réglage normal, la césure est éteinte :
   rendu inchangé.
 */
+/* L76 : emphase d'un résumé déjà en italique (tête de fiche) : en romain, sinon elle ne se distingue pas. */
+.entry-summary em {
+  font-style: normal;
+}
 .prose-name {
   hyphens: manual;
 }

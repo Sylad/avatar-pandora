@@ -13,11 +13,11 @@
  * « biolumines-|cente »). `proseSegments` isole donc chaque mot de 7 lettres ou plus qui touche une espace insécable ;
  * un `<span>` nu ne change rien au rendu quand la césure est éteinte (réglage normal).
  *
- * Les espaces avant « : ; ! ? » du texte courant restent telles quelles : les rendre insécables (comme les titres depuis
- * L73) déplaçait des passages à la ligne au réglage normal (« froideur / : c'est », /personnages/tonowari-ronal/ à
- * 1440 px), que L74 ne doit pas changer.
+ * L76 : l'espace avant « : ; ! ? » du texte courant devient insécable au build (`frenchSpaces`, comme les titres depuis
+ * L73 : U+00A0 devant « : », U+202F fine devant les autres). Avant, la ponctuation se retrouvait seule en tête de ligne
+ * (« froideur / : c'est », /personnages/tonowari-ronal/ à 1440 px) ; L74 l'avait laissée pour ne rien déplacer.
  */
-import { titleSegments } from './title-breaks.ts'; // extension : les tests (node --test) importent ce module tel quel
+import { frenchSpaces, titleSegments } from './title-breaks.ts'; // extension : les tests (node --test) importent ce module tel quel
 
 /**
  * L74 r1 (revue UX, M1) — noms de personnes jamais coupés dans le texte courant non plus. La césure du navigateur ne
@@ -134,9 +134,35 @@ const SKIP = new Set(['code', 'pre', 'script', 'style', 'svg']);
 
 function proseTextHtml(text: string): string {
   const plain = decode(text);
-  const segments = proseSegments(plain);
-  if (segments.length === 1 && !segments[0].word && segments[0].text === plain) return text;
+  const spaced = frenchSpaces(plain);
+  const segments = proseSegments(spaced);
+  if (spaced === plain && segments.length === 1 && !segments[0].word) return text;
   return segments.map(segmentHtml).join('');
+}
+
+/** Texte courant brut (pas de HTML) en HTML : espaces insécables avant « : ; ! ? », mots collés et noms isolés. */
+const plainProseHtml = (text: string) => proseSegments(frenchSpaces(text)).map(segmentHtml).join('');
+
+/** `*…*` ou `_…_` (italique), `**…**` ou `__…__` (gras) : contenu sans espace au bord ; `_` jamais au milieu d'un mot. */
+const EMPHASIS = /(\*\*|__)(?=\S)([^*_]*?\S)\1|\*(?=\S)([^*]*?\S)\*|(?<![\p{L}\p{N}])_(?=\S)([^_]*?\S)_(?![\p{L}\p{N}])/gu;
+
+/**
+ * L76 — un texte du front matter (résumé d'une fiche, `summary`), rendu en ligne : son emphase Markdown en `<em>` /
+ * `<strong>` (« autrice de la *Pandora Botanical Anatomy* », /personnages/grace/, montrait ses astérisques), le reste
+ * comme le texte courant (`proseHtml`). Un seul chemin pour la tête de fiche (ProseText.astro) et la carte des listes
+ * (EntryCard.astro). Rien d'autre du Markdown : un résumé n'a ni lien ni code.
+ */
+export function proseInlineHtml(text: string): string {
+  let out = '';
+  let last = 0;
+  for (const m of text.matchAll(EMPHASIS)) {
+    out += plainProseHtml(text.slice(last, m.index));
+    const strong = m[2] !== undefined;
+    const tag = strong ? 'strong' : 'em';
+    out += `<${tag}>${plainProseHtml(m[2] ?? m[3] ?? m[4])}</${tag}>`;
+    last = m.index + m[0].length;
+  }
+  return out + plainProseHtml(text.slice(last));
 }
 
 /** Un intertitre : chaque morceau de texte en boîtes de mots (L73), nom accessible = texte du titre sans U+00AD ; le texte

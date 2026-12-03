@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DIST, nextFrames, setupBrowser } from './lib/e2e-dist.mjs';
+import { proseHtml } from '../frontend/src/lib/prose-breaks.ts';
 // L68 — délais des tests relevés (garde-fous, pas exigences : R6 dépassait 240 s à charge ~115 en ouvrant ses 88
 // visionneuses) ; chaque attente fixe après un geste est remplacée par l'état attendu ou par deux images rendues.
 
@@ -43,7 +44,8 @@ test('une entrée par nouveauté, dans l’ordre du JSON (la plus récente en ha
     assert.ok(block.includes(`<time datetime="${e.date}"`), `${e.slug} : date absente`);
     // Astro échappe l'apostrophe (&#39;) dans le titre : le comparer au titre échappé, pas à celui du JSON.
     assert.ok(new RegExp(`<h2 id="${e.slug}-titre"[^>]*>${spaces(e.title).replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</h2>`).test(untitle(block)), `${e.slug} : titre absent`);
-    assert.ok(block.includes(e.html.slice(0, 60)), `${e.slug} : texte absent`);
+    // Le texte passe par proseHtml (mots collés isolés, espace insécable avant « : ; ! ? » depuis L76).
+    assert.ok(block.includes(proseHtml(e.html).slice(0, 60)), `${e.slug} : texte absent`);
     for (const c of e.captures) {
       assert.ok(block.includes(`src="/nouveautes-data/${c}"`), `${e.slug} : capture ${c} absente`);
       assert.ok(existsSync(join(DIST, 'nouveautes-data', c)), `${c} non servie`);

@@ -4,7 +4,7 @@
 // (texte d'origine hors du gabarit étroit), nom accessible sans U+00AD.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PERSON_NAMES, proseHtml, proseSegments } from '../frontend/src/lib/prose-breaks.ts';
+import { PERSON_NAMES, proseHtml, proseInlineHtml, proseSegments } from '../frontend/src/lib/prose-breaks.ts';
 import { EXCEPTIONS } from '../frontend/src/lib/title-breaks.ts';
 
 const SHY = '­';
@@ -87,4 +87,25 @@ test('PERSON_NAMES : noms des fiches ajoutés après L74, reconnus dans le texte
   assert.equal(names('Interprétée par Michelle Rodriguez.'), 'Interprétée par {Michelle} {Rodriguez}.');
   assert.equal(names('Jamie Flatters, Giovanni Ribisi'), 'Jamie {Flatters}, {Giovanni} Ribisi');
   assert.equal(names('Neytiri te Tskaha Mo’at’ite'), '{Neytiri} te Tskaha {Mo’at’ite}');
+});
+
+// L76 — ponctuation haute du texte courant, emphase des résumés.
+test('proseHtml : espace insécable avant « : ; ! ? » (U+00A0 devant « : », U+202F devant les autres), même après un retour à la ligne', () => {
+  assert.equal(proseHtml('<p>froideur : c’est</p>'), '<p><span>froideur</span>\u00A0: c’est</p>'); // mot collé isolé (L74)
+  assert.equal(proseHtml('<p>vraiment ? oui ! non ; si\n: non</p>'), '<p><span>vraiment</span>\u202F? oui\u202F! non\u202F; si\u00A0: non</p>');
+  assert.equal(proseHtml('<p><a href="https://x.fr/?a=1">lien</a> : suite</p>'), '<p><a href="https://x.fr/?a=1">lien</a>\u00A0: suite</p>');
+  assert.equal(proseHtml('<pre><code>a : b</code></pre>'), '<pre><code>a : b</code></pre>');
+  assert.equal(proseHtml('<p>déjà\u00A0: rien</p>'), '<p>déjà\u00A0: rien</p>');
+});
+
+test('proseInlineHtml : emphase Markdown d’un résumé rendue, texte courant comme proseHtml', () => {
+  assert.equal(
+    proseInlineHtml('autrice de la *Pandora Botanical Anatomy*. Première'),
+    'autrice de la <em>Pandora Botanical Anatomy</em>. Première',
+  );
+  assert.equal(proseInlineHtml('un **gras** et _ceci_'), 'un <strong>gras</strong> et <em>ceci</em>');
+  assert.equal(proseInlineHtml('snake_case_ici'), 'snake_case_ici'); // pas d'emphase au milieu d'un mot
+  assert.equal(proseInlineHtml('2 * 3 * 4'), '2 * 3 * 4'); // astérisques entourés d'espaces : pas d'emphase
+  assert.equal(proseInlineHtml('A < B & C : fin'), 'A &lt; B &amp; C\u00A0: fin');
+  assert.equal(proseInlineHtml('Le colonel Quaritch'), 'Le colonel <span class="prose-name">Quaritch</span>');
 });

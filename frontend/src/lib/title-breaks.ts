@@ -230,8 +230,9 @@ export function addressParts(name: string, words: readonly string[] = []): strin
 export type TitleSegment = { text: string; word: boolean };
 export type SegmentOptions = BreakOptions;
 
+/** Aussi pour le texte courant (L76, `proseHtml`, `proseInlineHtml`) : un retour à la ligne du Markdown vaut une espace. */
 export function frenchSpaces(title: string): string {
-  return title.replace(/ +([:;!?])/g, (_, p: string) => (p === ':' ? '\u00A0' : '\u202F') + p);
+  return title.replace(/[ \t\r\n]+([:;!?])/g, (_, p: string) => (p === ':' ? '\u00A0' : '\u202F') + p);
 }
 
 export function titleSegments(title: string, options: SegmentOptions = {}): TitleSegment[] {
