@@ -27,6 +27,41 @@ function serveDist() {
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
+// Requêtes vers le serveur local perdues par Chromium quand les interfaces réseau de la machine changent
+// (`net::ERR_NETWORK_CHANGED` : conteneurs d'autres runs qui naissent ou meurent sur Big-Blue). La page se
+// chargeait alors sans sa feuille ou sans un module (porte de L76 : mousse jamais montée, « plai-nes » césuré au
+// réglage normal faute de la règle `hyphens: none`) — un défaut de la machine, pas du site. `goto` est rejoué (3 fois
+// au plus) si la navigation ou une requête de la page a échoué ainsi ; toute autre requête perdue reste une erreur
+// visible du test (diagnostic), jamais rejouée.
+const NETWORK_CHANGED = /ERR_NETWORK_CHANGED/;
+function guardNetwork(page, t) {
+  if (page.__eywaGuarded) return;
+  page.__eywaGuarded = true;
+  const goto = page.goto.bind(page);
+  page.goto = async (url, options) => {
+    for (let attempt = 1; ; attempt++) {
+      const lost = [];
+      const onFail = (r) => {
+        const why = r.failure()?.errorText ?? '';
+        if (NETWORK_CHANGED.test(why)) lost.push(r.url());
+        // ERR_ABORTED : requête coupée par la navigation suivante ou par le test, bruit normal.
+        else if (!/ERR_ABORTED/.test(why)) t.diagnostic(`requête perdue (${why}) : ${r.url()}`);
+      };
+      page.on('requestfailed', onFail);
+      try {
+        const res = await goto(url, options);
+        if (!lost.length || attempt >= 3) return res;
+        t.diagnostic(`réseau de la machine changé, ${url} rechargée (${lost.length} requête(s) perdue(s))`);
+      } catch (e) {
+        if (!NETWORK_CHANGED.test(String(e?.message)) || attempt >= 3) throw e;
+        t.diagnostic(`réseau de la machine changé, ${url} rechargée (navigation perdue)`);
+      } finally {
+        page.off('requestfailed', onFail);
+      }
+    }
+  };
+}
+
 // Renvoie { browser, base } ou null (test passé en skip) ; ferme tout en fin de test.
 // `scrollbars: true` garde les barres de défilement classiques (15 px) : Chromium sans tête les
 // masque, et un débordement qui ne se voit qu'avec elles (clientWidth < largeur de la fenêtre) échappe alors.
@@ -60,6 +95,7 @@ export async function setupBrowser(t, { scrollbars = false } = {}) {
     const context = await newContext(options);
     context.setDefaultTimeout(120_000);
     context.setDefaultNavigationTimeout(180_000);
+    context.on('page', (page) => guardNetwork(page, t));
     return context;
   };
   const newPage = browser.newPage.bind(browser);
@@ -67,6 +103,7 @@ export async function setupBrowser(t, { scrollbars = false } = {}) {
     const page = await newPage(options);
     page.context().setDefaultTimeout(120_000);
     page.context().setDefaultNavigationTimeout(180_000);
+    guardNetwork(page, t);
     return page;
   };
   const server = await serveDist();

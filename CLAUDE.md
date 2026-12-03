@@ -145,7 +145,9 @@ images rendues (`nextFrames`) ou la fin des transitions sur l'horloge de la page
 `scripts/lib/e2e-dist.mjs`, qui rend aussi leur durée propre pour garder une exigence de temps) ; un délai exigé se
 mesure dans la page (`performance.now`, temps de la scène comme `__eywaWater.time`), pas avec `Date.now` du runner.
 Les délais de Playwright sont relevés dans `setupBrowser` (120 s par action, 180 s par navigation) : ce sont des
-garde-fous. Éprouver une porte sous charge : `node scripts/lib/charge.mjs 48 1800 &` (fils de calcul, stress-ng absent)
+garde-fous. Réseau de la machine qui change (L76 : `net::ERR_NETWORK_CHANGED` quand les conteneurs d'autres runs naissent ou
+meurent, page chargée sans sa feuille ou sans un module : mousse absente, titre césuré à 100 %) : `setupBrowser` rejoue `goto`
+(3 fois au plus) pour cette seule erreur et note toute autre requête perdue en diagnostic. Éprouver une porte sous charge : `node scripts/lib/charge.mjs 48 1800 &` (fils de calcul, stress-ng absent)
 puis la porte ; aucun chiffre qui en sort ne mesure la fluidité.
 Cache (L82) : le HTML n'a AUCUNE règle `Cache-Control` dans `frontend/public/_headers` (défaut Pages : `max-age=0,
 must-revalidate`) ; jamais de `Cache-Control` sur `/*` (Pages concatène les valeurs des règles) ni sur un dossier qui porte des
