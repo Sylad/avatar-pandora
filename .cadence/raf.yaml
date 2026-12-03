@@ -885,6 +885,8 @@ lots:
     estimate: 1
     created: 2026-11-24
     started: 2026-12-03
+    notes:
+      - { date: 2026-12-03, text: "03-12 15 h 48 : relecture symétrique non conforme (Claude et Codex convergents : ponctuation haute sécable sur /langue/, /about/, /videos/, /plan-de-travail/, crédits ; Codex : dernière tentative e2e muette). 2e passe sur dark-blue, pièce tmp/lead/essai-codex/ap-L76/corrections-L76-r2.md" }
   - id: L77
     title: "Suites de L74 : ajouter à PERSON_NAMES Rodriguez, Flatters, Michelle, Giovanni et Mo'at'ite (règle du CLAUDE.md, aucun coupé aujourd'hui) ; réduire les 25 suites de 4 à 6 coupures en fin de ligne (pire : /flore/unobtainium/ à 320 px et 200 %, usage typographique : 3 au plus)"
     status: done
