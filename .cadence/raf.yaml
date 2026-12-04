@@ -932,11 +932,13 @@ lots:
     finished: 2026-11-25
   - id: L80
     title: "Tiroir à 320 px police 32 px : le bouton rond jour/nuit et la croix recouvrent le logo, puis le lien « Langue Na'vi » une fois défilé — préexistant, vu par le correctif L78 (25-11, capture .cadence-run/avatar-pandora-20261125111327-147462.captures/drawer-320-200.png)"
-    status: doing
+    status: done
     estimate: 1
     created: 2026-11-25
     started: 2026-12-04
-    review: { date: 2026-12-04, verdict: "r1 1a08808 non conforme (lead) : test de la barre à 1280 instable (logo animé ±2 px, comparé au demi-pixel ; Codex, confirmé à la lecture) ; mineurs : état fermé jamais mesuré (Codex), rond jour/nuit 7 px plus bas sous 10,75 em (Claude). Corrections : tmp/lead/essai-codex/ava-L80/corrections-L80-r1.md", commit: 1a08808e1e0336e923807a50e7cafd2a66da358b }
+    review: { date: 2026-12-04, verdict: "conforme (r2) : 10/10 verts à 1280, tiroir fermé mesuré avant et après, ronds alignés, rouge sans le correctif — tmp/lead/essai-codex/ava-L80/claude-r2.md", commit: da07548bd903dd74a243ab8ac04cfbca743e3aca }
+    ux: { date: 2026-12-04, verdict: "conforme : mesures des tests de bande et de tiroir (r1 et r2)" }
+    finished: 2026-12-04
   - id: L81
     title: "videos-ux R11 : n'écarter que .sky et .sky-spots, pas tous les aria-hidden (avatars et étiquettes de type restent visibles et doivent être comptés) ; vérifier aussi la fermeture du tiroir pleine largeur à 320 px 200 % (plus de voile à toucher) — revue L78, 25-11"
     status: todo
