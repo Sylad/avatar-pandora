@@ -3,6 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setupBrowser } from './lib/e2e-dist.mjs';
 
+// Fin des transitions et animations finies de la page, sur son horloge (L68).
+const settleAll = (page) => page.evaluate(() => Promise.all(document.getAnimations()
+  .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))));
+
 async function open(t, width = 1440) {
   const env = await setupBrowser(t);
   if (!env) return null;
@@ -225,12 +229,18 @@ for (const [width, scale] of R11_CASES) {
         narrow,
         chips,
         // Rien du contenu ne sort de la fenêtre (une carte qui cache son trop-plein le couperait sans défilement).
-        // Décor hors du compte (`aria-hidden`) : les points lumineux du bandeau (SkySpots) sont rognés par son
-        // `overflow: hidden` ; depuis L78 r2 (marge de la page à 0,25 rem à 320 px texte 200 %), l'un d'eux déborde de 4 px.
-        out: [...document.querySelectorAll('main *')].filter((e) => !e.closest('[aria-hidden="true"]')).filter((e) => {
+        // Seul le ciel du bandeau est hors du compte (`.sky`, `.sky-spots`) : ses points lumineux sont rognés par
+        // l'`overflow: hidden` du bandeau ; depuis L78 r2 (marge de la page à 0,25 rem à 320 px texte 200 %), l'un
+        // d'eux déborde de 4 px. Pas tout `aria-hidden` (L81) : pastilles d'initiales et étiquettes de type sont
+        // masquées aux lecteurs d'écran mais VISIBLES, elles comptent.
+        out: [...document.querySelectorAll('main *')].filter((e) => !e.closest('.sky, .sky-spots')).filter((e) => {
           const b = e.getBoundingClientRect();
           return b.width > 0 && (b.right > innerWidth + 1 || b.left < -1);
         }).map((e) => e.textContent.slice(0, 40)),
+        // Les éléments `aria-hidden` mais visibles (pastilles d'initiales, étiquettes de type) sont bien dans le compte.
+        counted: [...document.querySelectorAll('main .channel-card__avatar, main .channel-link__avatar, main .video-card__type')]
+          .filter((e) => !e.closest('.sky, .sky-spots')).length,
+        hidden: document.querySelectorAll('main .channel-card__avatar, main .channel-link__avatar, main .video-card__type').length,
         fs: getComputedStyle(document.documentElement).fontSize,
       };
     }, scale);
@@ -241,9 +251,61 @@ for (const [width, scale] of R11_CASES) {
     assert.equal(r.card, 0, 'carte vidéo qui coupe son contenu');
     assert.deepEqual(r.narrow, [], 'description de chaîne trop étroite pour se lire');
     assert.deepEqual(r.chips, [], 'pastille de langue rognée');
+    assert.ok(r.hidden >= 20, `pastilles et étiquettes de type : ${r.hidden}`);
+    assert.equal(r.counted, r.hidden, 'pastilles ou étiquettes de type écartées du compte « hors de la fenêtre »');
     assert.deepEqual(r.out, [], 'contenu hors de la fenêtre');
   });
 }
+
+// L81 — à 320 px texte 200 %, le tiroir prend toute la largeur (L78) : plus de voile à toucher à côté de lui.
+// La croix (bouton menu, au-dessus du tiroir) et Échap doivent le refermer, et la croix doit être visible et touchable.
+test('R15 — @320px texte 200 % : tiroir pleine largeur, refermé par la croix et par Échap', { timeout: 120_000 }, async (t) => {
+  const env = await setupBrowser(t);
+  if (!env) return;
+  const page = await env.browser.newPage({ viewport: { width: 320, height: 568 } });
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '200%'; }, { once: true });
+  });
+  await page.goto(`${env.base}/videos/`, { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts.ready);
+  const isOpen = () => page.evaluate(() => document.documentElement.getAttribute('data-drawer-open') === 'true');
+  const open = async () => {
+    await page.click('#eywa-burger');
+    await page.waitForFunction(() => Math.abs(document.getElementById('eywa-sidebar').getBoundingClientRect().left) < 1);
+    await settleAll(page);
+  };
+  for (const [how, close] of [
+    ['la croix', () => page.click('#eywa-burger')],
+    ['Échap', () => page.keyboard.press('Escape')],
+  ]) {
+    await open();
+    assert.ok(await isOpen(), 'tiroir non ouvert');
+    const r = await page.evaluate(() => {
+      const s = document.getElementById('eywa-sidebar').getBoundingClientRect();
+      const burger = document.getElementById('eywa-burger');
+      const b = burger.getBoundingClientRect();
+      const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+      return {
+        left: s.left, right: s.right, vw: document.documentElement.clientWidth,
+        burger: { w: b.width, h: b.height, inView: b.left >= -0.5 && b.right <= innerWidth + 0.5 && b.top >= -0.5 },
+        burgerOnTop: Boolean(top && burger.contains(top)),
+        expanded: burger.getAttribute('aria-expanded'),
+      };
+    });
+    assert.ok(r.left <= 0.5 && r.right >= r.vw - 0.5, `tiroir pas en pleine largeur : ${r.left}–${r.right} / ${r.vw}`);
+    assert.ok(r.burger.inView && r.burger.w >= 24 && r.burger.h >= 24, `croix hors de la fenêtre ou trop petite : ${JSON.stringify(r.burger)}`);
+    assert.ok(r.burgerOnTop, 'croix recouverte par le tiroir : impossible de la toucher');
+    assert.equal(r.expanded, 'true', 'croix sans aria-expanded="true"');
+    await close();
+    // Garde-fou large (attente d'un état, pas un délai) : un tiroir qui ne se ferme pas échoue avec son motif.
+    const closed = await page.waitForFunction(() => document.documentElement.getAttribute('data-drawer-open') !== 'true', null, { timeout: 15_000 })
+      .then(() => true, () => false);
+    assert.ok(closed, `tiroir pas refermé par ${how}`);
+    await settleAll(page);
+    const gone = await page.evaluate(() => document.getElementById('eywa-sidebar').getBoundingClientRect().right <= 0.5);
+    assert.ok(gone, `tiroir encore à l'écran après fermeture par ${how}`);
+  }
+});
 
 // L47 (revue UX, m1) — chaque carte vidéo remplit son <li> : les bordures d'une rangée finissent à la même hauteur.
 test('R13 — @1440px : les cartes vidéo d\'une rangée ont la hauteur de leur rangée', { timeout: 60_000 }, async (t) => {
