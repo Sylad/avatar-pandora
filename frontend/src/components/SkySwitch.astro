@@ -252,7 +252,9 @@ const { codex = false } = Astro.props;
   /* L80 — gabarit très étroit pour son texte (seuil de L71) : 44 px, à gauche de la pause (44 px) et du menu (44 px). */
   @container eywa-codex (max-width: 10.75em) {
     .sky-switch--codex { top: 0.85rem; right: calc(0.85rem + 104px); }
-    .sky-switch--codex .sky-switch__btn { width: 44px; height: 44px; }
+    /* Rond en boîte de bloc (flex), pas en ligne : en `inline-flex`, il reposait sur la ligne de base d'une ligne à la
+       police agrandie et tombait 7 px sous pause et menu (37-81 contre 30-74 à 320 px police 32, revue r1 de L80). */
+    .sky-switch--codex .sky-switch__btn { display: flex; width: 44px; height: 44px; }
     .sky-switch--codex .sky-icon { width: 20px; height: 20px; }
     .sky-switch--codex .sky-switch__panel { top: calc(0.85rem + 52px); max-height: calc(100dvh - 0.85rem - 52px - var(--gap)); }
   }

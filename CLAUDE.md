@@ -224,7 +224,9 @@ Tiroir sous la bande (L80) : en mode tiroir, `Sidebar` commence sous la bande du
 quand le tiroir est ouvert et ne porte plus que la croix (ciel et pause, inertes, en `visibility: hidden`) : à 320 px police 32 px,
 la croix et le ciel couvraient le logo, puis « Langue Na'vi » une fois le tiroir défilé. Sous 10,75 em de gabarit, menu, pause et
 ciel de la bande gardent 44 px (le ciel sortait de 16 px par la gauche). Contrôlé par `scripts/drawer-buttons.e2e.test.mjs`
-(320, 390, 1280 px × police 16 et 32 px, fermé, ouvert, défilé pas à pas ; barre latérale de 1280 px police 16 inchangée).
+(320, 390, 1280 px × police 16 et 32 px, fermé avant toute ouverture, ouvert, défilé pas à pas, refermé par Échap et par la croix ;
+ronds de la bande visibles, actifs et centrés sur une ligne tiroir fermé — le ciel en `display: flex` sous 10,75 em, en ligne il tombait
+de 7 px ; barre latérale de 1280 px police 16 inchangée, logo mesuré animation arrêtée à son début : il flotte de 2 px).
 Grille des cartes des 7 sections (L70) : `.codex-grid` de `global.css`, colonnes d'au moins 14,5 em (`auto-fill`, 4 au plus),
 jamais de `md:/xl:grid-cols-*` (points de rupture de la fenêtre, aveugles au texte agrandi : 32 mots cassés à 1440 px texte 175 %).
 Titres des cartes et du bandeau en rem, JAMAIS plafonnés par leur cadre (cqi, vw) : à 390 px texte 200 %, un plafond en cqi les

@@ -56,3 +56,12 @@
 - Décision : les deux versions d’un titre `dual` portent la même espace insécable avant « : ; ! ? » — `plainTitle` (`lib/title-breaks.ts`, titre anglais intact) pour `TitleText`, `frenchSpaces` sur les morceaux de texte de `headingHtml` (`lib/prose-breaks.ts`). Le nom accessible (`aria-label`) garde le texte d’origine.
 - Plan de travail : titre public rendu par `publicTitleText` (`lib/plan-public.ts`), partagé par la page et par `plan-page.e2e.test.mjs`.
 - Tests : T3 de `prose-typography.e2e.test.mjs` lit désormais aussi `.title-plain` (7 pages rougissaient sans le correctif) ; `plainTitle`, `publicTitleText` et l’intertitre à deux versions dans les tests unitaires.
+
+## Bande du haut et tiroir du codex (L80, corrections r1)
+
+- Écrans : bande du haut des pages du codex en mode tiroir (menu, pause, ciel) et tiroir, surtout à 320 px police 32 px réglée dans le navigateur.
+- Décisions :
+  - sous 10,75 em de gabarit, le rond du ciel est en `display: flex` (boîte de bloc) : en `inline-flex`, il reposait sur la ligne de base d'une ligne à la police agrandie et tombait 7 px sous pause et menu ;
+  - « même ligne » = même centre vertical (hors gabarit très étroit, le menu fait 2,75 rem, pause et ciel 2,5 rem, centrés sur lui) ;
+  - barre latérale à 1280 px police 16 : le logo (`eywa-logo-breath`, ±2 px) est mesuré animation arrêtée à son début (`translateY(0)`), jamais à un instant quelconque ; son haut est à 26,25 px, avant comme après L80 (26,5 au demi-pixel ; l'ancienne référence 26 avait été lue en plein flottement). Aucune tolérance élargie.
+- Tests : `scripts/drawer-buttons.e2e.test.mjs` mesure le tiroir fermé avant toute ouverture, puis refermé par Échap et par la croix (ciel et pause visibles, hors `inert`, touchés en leur centre, ronds centrés sur une ligne).
