@@ -28,7 +28,7 @@ export interface PublicLot {
   status: PublicStatus;
   /** Lot terminé : date de livraison (YYYY-MM-DD) si le plan la connaît. */
   finished?: string;
-  /** Sous-tâches non abandonnées : combien sont faites sur combien. */
+  /** Avancement (`stepsOf`) : combien d'étapes faites sur combien ; un lot livré est toujours complet. */
   tasks?: { done: number; total: number };
   /** Autres lots du même groupe au même titre public, fondus dans cette ligne. */
   also?: string[];
@@ -134,14 +134,26 @@ function toPublic(raw: unknown, newsTitles: ReadonlyMap<string, string | undefin
     sortKey: day(r.finished) ?? day(r.started) ?? day(r.created) ?? '',
   };
   if (lot.status === 'done' && day(r.finished)) lot.finished = day(r.finished);
-  if (Array.isArray(r.tasks)) {
-    const states = r.tasks
-      .filter((t) => typeof t === 'object' && t !== null && !isDenied((t as Record<string, unknown>).title))
-      .map((t) => (t as Record<string, unknown>).status)
-      .filter((s) => s !== 'dropped');
-    if (states.length) lot.tasks = { done: states.filter((s) => s === 'done').length, total: states.length };
-  }
+  const tasks = stepsOf(lot.status, r.tasks);
+  if (tasks) lot.tasks = tasks;
   return lot;
+}
+
+/**
+ * Avancement public d'un lot (L87). Sous-tâches abandonnées exclues. Un lot LIVRÉ est fait en
+ * entier : ses sous-tâches restées à faire ou en cours sont des suites notées après coup (L54 :
+ * « 0 étape faite sur 1 » pour un lot livré), pas des étapes de la livraison — seules ses étapes
+ * faites comptent, et sans aucune il compte pour une étape faite (1 sur 1). Un lot prévu ou en
+ * cours sans sous-tâche n'a pas d'avancement affiché.
+ */
+export function stepsOf(status: PublicStatus, rawTasks: unknown): { done: number; total: number } | undefined {
+  const states = (Array.isArray(rawTasks) ? rawTasks : [])
+    .filter((t) => typeof t === 'object' && t !== null && !isDenied((t as Record<string, unknown>).title))
+    .map((t) => (t as Record<string, unknown>).status)
+    .filter((s) => s !== 'dropped');
+  const done = states.filter((s) => s === 'done').length;
+  if (status === 'done') return { done: Math.max(done, 1), total: Math.max(done, 1) };
+  return states.length ? { done, total: states.length } : undefined;
 }
 
 const strip = ({ sortKey: _sortKey, ...lot }: PublicLot & { sortKey: string }): PublicLot => lot;

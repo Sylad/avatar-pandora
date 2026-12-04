@@ -1,7 +1,22 @@
 {
   "project": "avatar-pandora",
-  "generated": "2026-12-03 13:00",
+  "generated": "2026-12-04 15:50",
   "entries": [
+    {
+      "slug": "2026-12-04-les-travaux-livres-du-plan-de-travail-sont-comptes-comme-faits",
+      "title": "Les travaux livrés du plan de travail sont comptés comme faits",
+      "date": "2026-12-04",
+      "lots": [
+        "L87"
+      ],
+      "captures": [
+        "captures/L87-plan-etapes-livrees-390.png"
+      ],
+      "alts": [
+        "Au téléphone, la liste des travaux terminés du plan de travail : sous chaque titre, la date de livraison et « 1 étape faite sur 1 », y compris pour « Texte agrandi : bouton pause et sur-titres qui suivent la taille réglée », livré le 1er décembre 2026"
+      ],
+      "html": "<p>Dans le plan de travail, chaque travail terminé affiche maintenant toutes ses étapes comme faites. Le travail sur le bouton pause et les sur-titres au texte agrandi, livré le 1er décembre, indiquait « 0 étape faite sur 1 » : il indique « 1 étape faite sur 1 », comme les autres travaux livrés.</p>\n<p>Une suite repérée après une livraison n'entre plus dans ce compte. Les travaux en cours gardent le leur : les étapes faites sur toutes celles prévues.</p>"
+    },
     {
       "slug": "2026-12-03-le-resume-de-grace-retrouve-son-italique",
       "title": "Le résumé de Grace retrouve son italique",

@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { publicPlan, parsePublicPlan, loadPublicPlan, publicTitleOf, newsTitlesByLot, checkPublicTitle, publicTitleText, planSummary, stepsLabel, RECENT_DONE } from '../frontend/src/lib/plan-public.ts';
+import { publicPlan, stepsOf, parsePublicPlan, loadPublicPlan, publicTitleOf, newsTitlesByLot, checkPublicTitle, publicTitleText, planSummary, stepsLabel, RECENT_DONE } from '../frontend/src/lib/plan-public.ts';
 
 const { parse } = createRequire(new URL('../frontend/package.json', import.meta.url))('yaml');
 
@@ -43,7 +43,7 @@ test('un lot n’apparaît que visible ET avec un titre public (public:, sinon t
 test('liste blanche : id, titre PUBLIC, état, date de livraison, sous-tâches faites/total (abandonnées exclues des deux nombres)', () => {
   const p = publicPlan(plan, { newsTitles: news });
   assert.deepEqual(p.doing[0], { id: 'L2', title: 'Ce qui est sur l’établi', status: 'doing', tasks: { done: 1, total: 2 } });
-  assert.deepEqual(p.done[1], { id: 'L1', title: 'Ancienne amélioration', status: 'done', finished: '2026-09-02' });
+  assert.deepEqual(p.done[1], { id: 'L1', title: 'Ancienne amélioration', status: 'done', finished: '2026-09-02', tasks: { done: 1, total: 1 } });
   assert.ok(!JSON.stringify(p).includes(SECRET), 'titre brut, note, verdict, raison ou sous-tâche publié');
 });
 
@@ -122,8 +122,8 @@ test('lots au même titre public (une Nouveauté pour deux lots) : une seule lig
     { id: 'L23', title: 'b', public: 'Même suite', visible: true, status: 'todo' },
   ] }, { newsTitles: new Map([['L19', 'Le codex se lit mieux'], ['L20', 'Le codex se lit mieux'], ['L21', 'Autre'], ['L22', 'Même suite'], ['L23', 'Même suite']]) });
   assert.deepEqual(p.done, [
-    { id: 'L20', title: 'Le codex se lit mieux', status: 'done', finished: '2026-10-03', tasks: { done: 2, total: 3 }, also: ['L19'] },
-    { id: 'L21', title: 'Autre', status: 'done', finished: '2026-10-02' },
+    { id: 'L20', title: 'Le codex se lit mieux', status: 'done', finished: '2026-10-03', tasks: { done: 2, total: 2 }, also: ['L19'] },
+    { id: 'L21', title: 'Autre', status: 'done', finished: '2026-10-02', tasks: { done: 1, total: 1 } },
   ]);
   assert.deepEqual(p.todo, [{ id: 'L22', title: 'Même suite', status: 'todo', also: ['L23'] }]);
   assert.deepEqual(p.counts, { doing: 0, todo: 1, done: 2 });
@@ -201,4 +201,36 @@ test('publicTitleText : apostrophe typographique, espace insécable avant la pon
   assert.equal(publicTitleText('Fiches : compléter les crédits'), 'Fiches\u00A0: compléter les crédits');
   assert.equal(publicTitleText("L'eau vivante ?"), 'L’eau vivante\u202F?');
   assert.equal(publicTitleText('Titre simple'), 'Titre simple');
+});
+
+test('L87 — avancement : un lot livré est complet, un lot en cours compte ses étapes, un lot prévu sans étape n’en affiche pas', () => {
+  const t = (status) => ({ id: 't', title: 'x', status });
+  // Lot livré sans sous-tâche : une étape, faite (QA 125e205 : L54 affichait « 0 étape faite sur 1 »).
+  assert.deepEqual(stepsOf('done', undefined), { done: 1, total: 1 });
+  assert.deepEqual(stepsOf('done', []), { done: 1, total: 1 });
+  // Lot livré dont les seules sous-tâches sont des suites à faire ou abandonnées (cas de L54) : 1 sur 1.
+  assert.deepEqual(stepsOf('done', [t('todo')]), { done: 1, total: 1 });
+  assert.deepEqual(stepsOf('done', [t('dropped'), t('doing')]), { done: 1, total: 1 });
+  // Lot livré, sous-tâches toutes faites : n sur n ; une suite à faire n’entre pas dans le compte.
+  assert.deepEqual(stepsOf('done', [t('done'), t('done'), t('done')]), { done: 3, total: 3 });
+  assert.deepEqual(stepsOf('done', [t('done'), t('todo'), t('done'), t('dropped')]), { done: 2, total: 2 });
+  // Lot en cours, sous-tâches partielles : faites sur non abandonnées.
+  assert.deepEqual(stepsOf('doing', [t('done'), t('doing'), t('todo'), t('dropped')]), { done: 1, total: 3 });
+  assert.equal(stepsOf('doing', undefined), undefined);
+  // Lot à faire : rien de fait ; sans sous-tâche, pas d’avancement.
+  assert.deepEqual(stepsOf('todo', [t('todo'), t('todo')]), { done: 0, total: 2 });
+  assert.equal(stepsOf('todo', undefined), undefined);
+  assert.equal(stepsOf('todo', [t('dropped')]), undefined);
+  // Même règle dans le plan public, et libellé rendu.
+  const p = publicPlan({ lots: [
+    { id: 'L54', title: 'b', public: 'Livré avec une suite', visible: true, status: 'done', finished: '2026-12-01', tasks: [t('todo')] },
+    { id: 'L60', title: 'b', public: 'Livré sans étape', visible: true, status: 'done', finished: '2026-11-30' },
+    { id: 'L61', title: 'b', public: 'Prévu', visible: true, status: 'todo' },
+  ] });
+  assert.deepEqual(p.done.map((l) => l.tasks), [{ done: 1, total: 1 }, { done: 1, total: 1 }]);
+  assert.equal(stepsLabel(p.done[0].tasks), '1\u00a0étape\u00a0faite\u00a0sur\u00a01');
+  assert.equal(p.todo[0].tasks, undefined);
+  // Le vrai plan : aucun lot livré publié n’affiche une étape non faite.
+  const real = loadPublicPlan(new URL('../.cadence/raf.yaml', import.meta.url).pathname);
+  for (const l of real.done) assert.ok(l.tasks && l.tasks.done === l.tasks.total && l.tasks.total >= 1, `${l.id} livré : ${JSON.stringify(l.tasks)}`);
 });
