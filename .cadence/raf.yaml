@@ -1003,6 +1003,7 @@ lots:
     visible: true
     created: 2026-12-02
     started: 2026-12-04
+    review: { date: 2026-12-04, verdict: "non conforme (Codex, tmp/lead/essai-codex/ap-L87/codex.md : stepsOf ne garde que les sous-tâches done → livré avec 2 todo = 1 sur 1 au lieu de 2 sur 2 ; test l'attend ; Claude conforme)", commit: 3331d83742cafc3846440af0994453eb8a51287f }
   - id: L88
     title: "Visionneuse : ouvrir l'image au clavier (bouton focalisable, Entrée/Espace) — WCAG 2.1.1, majeur préexistant vu à la revue UX de L86 (Lightbox.astro l. 5-6 et 57-58 : l'image ne prend pas le focus, la visionneuse ne s'ouvre qu'au clic). Mesure : sonde clavier qui ouvre et ferme la visionneuse sur une page de clan."
     status: todo
