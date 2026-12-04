@@ -72,3 +72,9 @@
 - Outils : `eslint` (config `frontend/eslint.config.mjs`, lancé depuis la racine pour juger `frontend/` et `scripts/` ; TS typé, `.astro` par `eslint-plugin-astro` + processeur `client-side-ts`, sinon BioMoss et nouveautes étaient illisibles depuis la racine), `tsc` (dans `frontend/`, après build : il lit `.astro/types.d.ts`), `ruff` (`scripts/lib/ruff.mjs`, build wasm via npm : pas de ruff sur la machine, pas de `.venv` à tenir ; `invalid-syntax` remis à `code: null` comme la CLI).
 - Décisions : seuils de cadence ; base figée sans rien corriger (135 / 7 / 195) ; `typescript` épinglé `~6.0.3` (typescript-eslint exige < 6.1) ; ruff en `line-length` 88 par défaut, règles `E, F, B, C901, PLR` de la recette de cadence.
 - Test : `scripts/analyse-seuils.test.mjs` (chaque seuil au seuil et juste au-dessus, composants Astro lisibles par le CLI depuis la racine, règle typée active, enveloppe ruff).
+
+## Avancement des lots livrés sur le plan de travail (L87, 2e passe)
+
+- Écran : `/plan-de-travail/`, ligne « N étape(s) faite(s) sur N » sous chaque lot de « Récemment livré ».
+- Règle (`stepsOf`, `lib/plan-public.ts`) : un lot livré compte TOUTES ses étapes comme faites — total = sous-tâches hors `dropped` (1 s'il n'y en a pas), faites = ce total, quel que soit l'état noté de chacune. Le total ne baisse jamais à la livraison (revue Codex : la 1re passe ne gardait que les `done`, « 1 sur 1 » pour [todo, todo]). En cours / prévu inchangés : faites sur non abandonnées, rien sans sous-tâche. Lignes fondues (même titre public) : étapes additionnées.
+- Tests : `scripts/plan-public.test.mjs` (cas livrés [todo, todo] → 2/2, [done, done, todo, dropped] → 3/3, fusion → 3/3 ; vrai plan comparé à la valeur recalculée depuis raf.yaml) et `scripts/plan-steps.e2e.test.mjs` (texte de chaque ligne de la page construite contre raf.yaml, lignes fondues comprises).

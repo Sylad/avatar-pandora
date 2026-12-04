@@ -140,11 +140,11 @@ function toPublic(raw: unknown, newsTitles: ReadonlyMap<string, string | undefin
 }
 
 /**
- * Avancement public d'un lot (L87). Sous-tâches abandonnées exclues. Un lot LIVRÉ est fait en
- * entier : ses sous-tâches restées à faire ou en cours sont des suites notées après coup (L54 :
- * « 0 étape faite sur 1 » pour un lot livré), pas des étapes de la livraison — seules ses étapes
- * faites comptent, et sans aucune il compte pour une étape faite (1 sur 1). Un lot prévu ou en
- * cours sans sous-tâche n'a pas d'avancement affiché.
+ * Avancement public d'un lot (L87). Sous-tâches abandonnées exclues. Un lot LIVRÉ compte TOUTES
+ * ses étapes comme faites : total = sous-tâches non abandonnées (1 s'il n'y en a pas), faites = ce
+ * total, quel que soit l'état noté de chacune (L54 : « 0 étape faite sur 1 » pour un lot livré ;
+ * revue de L87 : le total ne diminue jamais à la livraison). Un lot prévu ou en cours compte ses
+ * étapes faites sur les non abandonnées, sans avancement affiché s'il n'a pas de sous-tâche.
  */
 export function stepsOf(status: PublicStatus, rawTasks: unknown): { done: number; total: number } | undefined {
   const states = (Array.isArray(rawTasks) ? rawTasks : [])
@@ -152,7 +152,10 @@ export function stepsOf(status: PublicStatus, rawTasks: unknown): { done: number
     .map((t) => (t as Record<string, unknown>).status)
     .filter((s) => s !== 'dropped');
   const done = states.filter((s) => s === 'done').length;
-  if (status === 'done') return { done: Math.max(done, 1), total: Math.max(done, 1) };
+  if (status === 'done') {
+    const total = Math.max(states.length, 1);
+    return { done: total, total };
+  }
   return states.length ? { done, total: states.length } : undefined;
 }
 
