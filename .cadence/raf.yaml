@@ -1003,12 +1003,18 @@ lots:
     visible: true
     created: 2026-12-02
     started: 2026-12-04
-    review: { date: 2026-12-04, verdict: "non conforme (Codex, tmp/lead/essai-codex/ap-L87/codex.md : stepsOf ne garde que les sous-tâches done → livré avec 2 todo = 1 sur 1 au lieu de 2 sur 2 ; test l'attend ; Claude conforme)", commit: 3331d83742cafc3846440af0994453eb8a51287f }
+    review: { date: 2026-12-04, verdict: "conforme : défauts de r1 corrigés (Claude : 18/18 + e2e 1/1 ; Codex : 2 sur 2, 3 sur 3, 1 sur 1 vérifiés sur le build) ; les 2 défauts nouveaux de Codex portent sur la robustesse des tests, pas sur la page → lot de suite au plan — tmp/lead/ap-L87-r2-claude.md, tmp/lead/essai-codex/ap-L87/codex.md", commit: acd9e0b9eab6844915a39363c7fb9427fc5394ae }
+    ux: { date: 2026-12-04, verdict: "conforme : HTML construit relu par Codex — lots livrés en N sur N, lot en cours 1 sur 3, prévu 0 sur 2, bandeau inchangé" }
   - id: L88
     title: "Visionneuse : ouvrir l'image au clavier (bouton focalisable, Entrée/Espace) — WCAG 2.1.1, majeur préexistant vu à la revue UX de L86 (Lightbox.astro l. 5-6 et 57-58 : l'image ne prend pas le focus, la visionneuse ne s'ouvre qu'au clic). Mesure : sonde clavier qui ouvre et ferme la visionneuse sur une page de clan."
     status: todo
     estimate: 1
     created: 2026-12-03
+  - id: L89
+    title: "Tests du compteur d'étapes (suite de la relecture Codex de L87 r2) : plan-public.test.mjs:249 et plan-steps.e2e.test.mjs:29 attendent le total hors « dropped » seulement, alors que la page applique aussi le filtre des titres non publics — un lot avec une sous-tâche privée ferait rougir les tests à tort ; et le contrôle unitaire du plan réel ne charge pas les titres des Nouveautés (2 lignes sur 8 contrôlées). Mesure : les deux tests passent avec une sous-tâche privée injectée, et le contrôle unitaire couvre les 8 lignes"
+    status: todo
+    estimate: 0.25
+    created: 2026-12-04
 acknowledged:
   - { sha: cef464dffb920ea7b161b1b0e06fe54d3efbdcc4, subject: "plan: verdicts UX de Sylvain enregistrés, trois bloquants de la revue des Personnages clos", date: 2026-10-10, reason: entretien du plan et régénération des Nouveautés }
   - { sha: 4bc75e983dc5bff0366190611a9c578d4ed071c8, subject: "plan: prototype Pandora vivant clos, cinq idées retenues par Sylvain posées après les images", date: 2026-10-10, reason: entretien du plan et régénération des Nouveautés (fichier désormais déclaré dérivé) }
