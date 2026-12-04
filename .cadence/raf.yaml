@@ -934,6 +934,7 @@ lots:
     title: "Tiroir à 320 px police 32 px : le bouton rond jour/nuit et la croix recouvrent le logo, puis le lien « Langue Na'vi » une fois défilé — préexistant, vu par le correctif L78 (25-11, capture .cadence-run/avatar-pandora-20261125111327-147462.captures/drawer-320-200.png)"
     status: done
     estimate: 1
+    delivered: { date: 2026-12-04, sha: 575d0bc23dd03afaf806c6ba403cf92a87b10b0d }
     created: 2026-11-25
     started: 2026-12-04
     review: { date: 2026-12-04, verdict: "conforme (r2) : 10/10 verts à 1280, tiroir fermé mesuré avant et après, ronds alignés, rouge sans le correctif — tmp/lead/essai-codex/ava-L80/claude-r2.md", commit: da07548bd903dd74a243ab8ac04cfbca743e3aca }
