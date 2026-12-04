@@ -443,6 +443,9 @@ import { BIO_TERM_SOURCE, BIO_TERM_FLAGS } from '../lib/bio-terms';
     border-bottom: 1px solid rgba(95, 255, 230, 0.12);
     backdrop-filter: blur(6px);
   }
+  /* L80 — tiroir ouvert : la bande passe au-dessus du voile (40) et sert d'en-tête au tiroir, posé juste sous elle
+     (Sidebar) ; elle ne porte plus que la croix (ciel et pause, inertes tiroir ouvert, y sont masqués). */
+  :global(html[data-drawer-open="true"]) .eywa-topbar { z-index: 45; }
   /* Le contenu commence sous la bande. */
   :global(main.eywa-codex-main) { padding-top: 5.5rem; }
   /*
@@ -496,6 +499,14 @@ import { BIO_TERM_SOURCE, BIO_TERM_FLAGS } from '../lib/bio-terms';
         display: none;
       }
     }
+  }
+  /* L80 — gabarit très étroit pour son texte (320 px texte 175 et 200 %, seuil de L71) : les trois boutons de la bande
+     (menu, pause, ciel) gardent 44 px (WCAG 2.5.5) au lieu de grandir avec le texte. À 320 px police 32 px, 2,75 + 2,5
+     + 2,5 rem et leurs marges faisaient 336 px : le ciel sortait de 16 px par la gauche. Mêmes valeurs dans
+     AtmospherePause et SkySwitch. */
+  @container eywa-codex (max-width: 10.75em) {
+    .eywa-burger { width: 44px; height: 44px; }
+    .eywa-burger svg { width: 24px; height: 24px; }
   }
   .eywa-burger:active {
     transform: scale(0.96);

@@ -123,6 +123,13 @@ const sections = [
   .eywa-sidebar {
     max-width: 88vw;
   }
+  /* L80 — le tiroir commence SOUS la bande du haut (4,1 rem, CodexLayout), où reste la croix qui le referme : posé
+     dès le haut de la fenêtre, à 320 px police 32 px, la croix (et le ciel, la pause) couvrait le logo, puis « Langue
+     Na'vi » quand le tiroir défilait sous elle. Le tiroir ne défile plus que sous la bande, jamais sous un bouton. */
+  .eywa-sidebar {
+    top: 4.1rem;
+    height: auto;
+  }
   /* L78 r2 (QA de prod du 25-11) — gabarit très étroit pour son texte (seuil de CodexLayout, 10,75 em : 320 px texte
      175 et 200 % ; jamais un réglage à 100 %) : le tiroir prend toute la largeur de la page, marges à leur taille du
      réglage normal. Avec la police réglée à 28 ou 32 px dans le navigateur, les liens grandissent avec elle (30,6 px à
@@ -154,6 +161,7 @@ const sections = [
       .eywa-sidebar {
         position: sticky;
         top: 0;
+        height: 100vh;
         translate: none;
         max-width: none;
       }

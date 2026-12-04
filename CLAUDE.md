@@ -220,6 +220,11 @@ latérale n'est posée que si la fenêtre fait au moins 64 rem du réglage initi
 pas le texte agrandi par la page : à 1024 px texte 200 %, la barre de 20 rem laissait 37 % au contenu. Même double condition
 dans Sidebar, SkySwitch, AtmospherePause, MetaHeader et nouveautes ; jamais de `lg:` Tailwind pour ce qui dépend du mode. Le
 script du tiroir lit le mode sur la page (barre `sticky` ou `fixed`). Contrôlé par `scripts/codex-wide-text.e2e.test.mjs`.
+Tiroir sous la bande (L80) : en mode tiroir, `Sidebar` commence sous la bande du haut (`top: 4.1rem`), qui passe au-dessus du voile
+quand le tiroir est ouvert et ne porte plus que la croix (ciel et pause, inertes, en `visibility: hidden`) : à 320 px police 32 px,
+la croix et le ciel couvraient le logo, puis « Langue Na'vi » une fois le tiroir défilé. Sous 10,75 em de gabarit, menu, pause et
+ciel de la bande gardent 44 px (le ciel sortait de 16 px par la gauche). Contrôlé par `scripts/drawer-buttons.e2e.test.mjs`
+(320, 390, 1280 px × police 16 et 32 px, fermé, ouvert, défilé pas à pas ; barre latérale de 1280 px police 16 inchangée).
 Grille des cartes des 7 sections (L70) : `.codex-grid` de `global.css`, colonnes d'au moins 14,5 em (`auto-fill`, 4 au plus),
 jamais de `md:/xl:grid-cols-*` (points de rupture de la fenêtre, aveugles au texte agrandi : 32 mots cassés à 1440 px texte 175 %).
 Titres des cartes et du bandeau en rem, JAMAIS plafonnés par leur cadre (cqi, vw) : à 390 px texte 200 %, un plafond en cqi les
