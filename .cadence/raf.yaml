@@ -998,13 +998,14 @@ lots:
     finished: 2026-12-03
   - id: L87
     title: "Plan de travail public : L54 livré affiché « 0 étape faite sur 1 » (QA 125e205)"
-    status: doing
+    status: done
     estimate: 1
     visible: true
     created: 2026-12-02
     started: 2026-12-04
     review: { date: 2026-12-04, verdict: "conforme : défauts de r1 corrigés (Claude : 18/18 + e2e 1/1 ; Codex : 2 sur 2, 3 sur 3, 1 sur 1 vérifiés sur le build) ; les 2 défauts nouveaux de Codex portent sur la robustesse des tests, pas sur la page → lot de suite au plan — tmp/lead/ap-L87-r2-claude.md, tmp/lead/essai-codex/ap-L87/codex.md", commit: acd9e0b9eab6844915a39363c7fb9427fc5394ae }
     ux: { date: 2026-12-04, verdict: "conforme : HTML construit relu par Codex — lots livrés en N sur N, lot en cours 1 sur 3, prévu 0 sur 2, bandeau inchangé" }
+    finished: 2026-12-04
   - id: L88
     title: "Visionneuse : ouvrir l'image au clavier (bouton focalisable, Entrée/Espace) — WCAG 2.1.1, majeur préexistant vu à la revue UX de L86 (Lightbox.astro l. 5-6 et 57-58 : l'image ne prend pas le focus, la visionneuse ne s'ouvre qu'au clic). Mesure : sonde clavier qui ouvre et ferme la visionneuse sur une page de clan."
     status: todo
