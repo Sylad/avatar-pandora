@@ -876,10 +876,12 @@ lots:
     finished: 2026-11-24
   - id: L75
     title: "D-31 du registre parent : adopter cadence analyse (L801, cadence ≥ 2.0.18) — déclarer analyse: dans cadence.yaml avec les outils de la pile du projet (JS/TS : ESLint + typescript-eslint + eslint-plugin-sonarjs avec les seuils de cadence : max-lines 400, max-lines-per-function 80, max-depth 4, max-params 5, complexity 15, cognitive-complexity 15, plus tsc ; Python : ruff), base figée à l'existant (cadence analyse --init), aucune correction de l'existant ; la porte de cadence run le joue ensuite à chaque lot. Mesurer le temps ajouté à la porte (cible < 1 min) et le nombre de violations figées par outil, à rendre dans le rapport"
-    status: doing
+    status: done
     estimate: 1
     created: 2026-11-24
     started: 2026-12-04
+    review: { date: 2026-12-04, verdict: "conforme (tmp/lead/ap-L75-claude.md) : analyse verte sur clone propre, dépendances toutes utiles, test des seuils qui peut échouer ; porte +11-22 s sous charge", commit: c6554b5f5369ad715dd6e0627f1fca868b95cf7b }
+    finished: 2026-12-04
   - id: L76
     title: "L75 Vus en passant par L74 : le résumé de /personnages/grace/ affiche des astérisques (« *Pandora Botanical Anatomy* » : Markdown non rendu) ; la mise en lueur de « Pandora » s'applique aussi dans « Pandorapedia » ; un « : » peut se retrouver seul en tête de ligne dans le texte courant, même à 100 % (espace insécable avant la ponctuation haute)"
     status: done
