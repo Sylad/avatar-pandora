@@ -932,9 +932,10 @@ lots:
     finished: 2026-11-25
   - id: L80
     title: "Tiroir à 320 px police 32 px : le bouton rond jour/nuit et la croix recouvrent le logo, puis le lien « Langue Na'vi » une fois défilé — préexistant, vu par le correctif L78 (25-11, capture .cadence-run/avatar-pandora-20261125111327-147462.captures/drawer-320-200.png)"
-    status: todo
+    status: doing
     estimate: 1
     created: 2026-11-25
+    started: 2026-12-04
   - id: L81
     title: "videos-ux R11 : n'écarter que .sky et .sky-spots, pas tous les aria-hidden (avatars et étiquettes de type restent visibles et doivent être comptés) ; vérifier aussi la fermeture du tiroir pleine largeur à 320 px 200 % (plus de voile à toucher) — revue L78, 25-11"
     status: todo
