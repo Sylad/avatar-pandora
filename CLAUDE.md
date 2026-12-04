@@ -179,6 +179,15 @@ message (`fix(L4): …`, `L2/t1`), `raf now` dit la suite, `raf check` repère l
 `test` = `cd frontend && npm run build && npm run test:scripts` (les tests navigateur lisent `frontend/dist`).
 Il n'y a pas d'autre suite que le `node --test` des scripts. `precheck: true`.
 
+**Analyse statique** (L75, clé `analyse:` de `cadence.yaml`, jouée par la porte de `cadence run` après `build`) : ESLint
+(`frontend/eslint.config.mjs`, lancé depuis la racine : `frontend/` et `scripts/` ; typescript-eslint typé pour le TS du
+tsconfig, `eslint-plugin-astro` avec ses `<script>` lus en TypeScript, `eslint-plugin-sonarjs`), `tsc --noEmit` dans
+`frontend/` et ruff (`scripts/lib/ruff.mjs`, build WebAssembly officielle `@astral-sh/ruff-wasm-nodejs`, ni pip ni `.venv`).
+Seuils de cadence : max-lines 400, max-lines-per-function 80, max-depth 4, max-params 5, complexity 15, cognitive 15.
+L'existant est figé dans `.cadence/analyse/<outil>.json` (au 04-12-2026 : 135 ESLint, 7 tsc, 195 ruff) : seule une
+violation NOUVELLE est refusée ; corriger le code, jamais la base. Changer un seuil ou une exclusion (fichiers de
+`configs`) est l'affaire d'un lot `config: true`. Réglages contrôlés par `scripts/analyse-seuils.test.mjs`.
+
 **Revue UX obligatoire** (règle de Sylvain du 2026-09-28, tous les projets perso) : toute nouvelle
 page ou modification d'écran est un lot `--visible`, revu par l'agent `cadence:ux-reviewer` (captures
 1440 et 390 px, écarts fondés sur une règle nommée ou une mesure) avant `raf done`. Le verdict

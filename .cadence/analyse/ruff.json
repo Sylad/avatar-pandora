@@ -1,0 +1,17 @@
+{
+  "scripts/illustrations/essais.py|E401": 1,
+  "scripts/illustrations/essais.py|E501": 103,
+  "scripts/illustrations/essais.py|E702": 1,
+  "scripts/illustrations/essais.py|PLR0912": 1,
+  "scripts/illustrations/essais.py|PLR0913": 2,
+  "scripts/illustrations/essais.py|PLR0917": 2,
+  "scripts/illustrations/essais.py|PLR2004": 2,
+  "scripts/illustrations/films.py|E401": 1,
+  "scripts/illustrations/films.py|E501": 43,
+  "scripts/illustrations/films.py|PLR2004": 5,
+  "scripts/illustrations/generer.py|E401": 1,
+  "scripts/illustrations/generer.py|E501": 18,
+  "scripts/illustrations/generer.py|E702": 1,
+  "scripts/illustrations/preparer.py|E401": 1,
+  "scripts/illustrations/preparer.py|E501": 13
+}

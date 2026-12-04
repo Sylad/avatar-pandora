@@ -65,3 +65,10 @@
   - « même ligne » = même centre vertical (hors gabarit très étroit, le menu fait 2,75 rem, pause et ciel 2,5 rem, centrés sur lui) ;
   - barre latérale à 1280 px police 16 : le logo (`eywa-logo-breath`, ±2 px) est mesuré animation arrêtée à son début (`translateY(0)`), jamais à un instant quelconque ; son haut est à 26,25 px, avant comme après L80 (26,5 au demi-pixel ; l'ancienne référence 26 avait été lue en plein flottement). Aucune tolérance élargie.
 - Tests : `scripts/drawer-buttons.e2e.test.mjs` mesure le tiroir fermé avant toute ouverture, puis refermé par Échap et par la croix (ciel et pause visibles, hors `inert`, touchés en leur centre, ronds centrés sur une ligne).
+
+## Analyse statique (L75)
+
+- Aucun écran. Workflow : la porte de `cadence run` joue `cadence analyse` (clé `analyse:` de `cadence.yaml`) après le build ; une violation nouvelle (clé absente ou plus haute que `.cadence/analyse/<outil>.json`) la rend rouge.
+- Outils : `eslint` (config `frontend/eslint.config.mjs`, lancé depuis la racine pour juger `frontend/` et `scripts/` ; TS typé, `.astro` par `eslint-plugin-astro` + processeur `client-side-ts`, sinon BioMoss et nouveautes étaient illisibles depuis la racine), `tsc` (dans `frontend/`, après build : il lit `.astro/types.d.ts`), `ruff` (`scripts/lib/ruff.mjs`, build wasm via npm : pas de ruff sur la machine, pas de `.venv` à tenir ; `invalid-syntax` remis à `code: null` comme la CLI).
+- Décisions : seuils de cadence ; base figée sans rien corriger (135 / 7 / 195) ; `typescript` épinglé `~6.0.3` (typescript-eslint exige < 6.1) ; ruff en `line-length` 88 par défaut, règles `E, F, B, C901, PLR` de la recette de cadence.
+- Test : `scripts/analyse-seuils.test.mjs` (chaque seuil au seuil et juste au-dessus, composants Astro lisibles par le CLI depuis la racine, règle typée active, enveloppe ruff).

@@ -40,3 +40,23 @@ docs:
   articles:
     - repo: ../claude-code-codex
       file: frontend/src/pages/case-studies/avatar-pandora.astro
+
+# Analyse statique (L75, cadence analyse, docs/analyse.md de cadence) : la porte de cadence run la joue après `porte.build`
+# (les types de .astro/ en viennent) et refuse toute violation NOUVELLE ; l'existant est figé dans .cadence/analyse/<outil>.json.
+# Seuils de cadence : max-lines 400, max-lines-per-function 80, max-depth 4, max-params 5, complexity 15,
+# cognitive-complexity 15. Outils en devDependencies de frontend/ (npm ci suffit) ; ruff par sa build WebAssembly
+# officielle (ni pip ni .venv), via scripts/lib/ruff.mjs qui écrit le rapport de `ruff check --output-format json`.
+analyse:
+  - name: eslint
+    command: frontend/node_modules/.bin/eslint -c frontend/eslint.config.mjs -f json .
+    format: eslint-json
+    configs: [frontend/eslint.config.mjs]
+  - name: tsc
+    dir: frontend
+    command: node_modules/.bin/tsc --noEmit --pretty false
+    format: tsc
+    configs: [frontend/tsconfig.json]
+  - name: ruff
+    command: node scripts/lib/ruff.mjs
+    format: ruff-json
+    configs: [scripts/lib/ruff.mjs]

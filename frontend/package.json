@@ -29,7 +29,14 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@astral-sh/ruff-wasm-nodejs": "^0.17.6",
     "@types/three": "^0.170.0",
-    "playwright-core": "1.65.1"
+    "eslint": "^10.16.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "globals": "^17.15.0",
+    "playwright-core": "1.65.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
   }
 }
