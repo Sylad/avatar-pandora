@@ -23,4 +23,4 @@ Les [Tlalim](/clans/tlalim/) ont fait de cette bête qui dérive un navire. Ils 
 
 Un porteur puissant, mais fragile : tout le convoi repose sur des poches de gaz qui peuvent s'embraser.
 
-> Sources : Pandorapedia, fiches officielles « Medusoid » et « Tlalim Clan » (avatar.com, lues le 2 décembre 2026).
+> Sources : Pandorapedia, fiches officielles « [Medusoid](https://www.avatar.com/pandorapedia/medusoid) » et « [Tlalim Clan](https://www.avatar.com/pandorapedia/tlalim-clan) » (avatar.com, lues le 2 décembre 2026).

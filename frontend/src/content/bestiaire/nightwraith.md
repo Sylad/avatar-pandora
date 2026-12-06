@@ -21,4 +21,4 @@ Sur sa tête se dresse une crête d'os creux, un casque que Pandorapedia qualifi
 
 Que les Mangkwan aient fait leur compagnon de ce chasseur-là dit quelque chose de leur histoire. Le clan des Cendres a rompu, selon Pandorapedia, avec les principes d'équilibre et d'interdépendance des autres Na'vi ; il razzie les autres clans, et son alliance récente avec la RDA a rendu ses raids plus violents encore.
 
-> Sources : Pandorapedia, fiches officielles « Nightwraith » et « Mangkwan Clan » (avatar.com, lues le 2 décembre 2026).
+> Sources : Pandorapedia, fiches officielles « [Nightwraith](https://www.avatar.com/pandorapedia/nightwraith) » et « [Mangkwan Clan](https://www.avatar.com/pandorapedia/mangkwan-clan) » (avatar.com, lues le 2 décembre 2026).

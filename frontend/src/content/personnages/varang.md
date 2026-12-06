@@ -34,4 +34,4 @@ Ce que la saga Avatar gagnait en introduisant un antagoniste Na'vi — un person
 
 Oona Chaplin joue Varang avec la densité qu'exige ce type de rôle : quelqu'un qu'on ne peut pas réduire à une fonction d'antagoniste parce qu'elle a une intériorité propre, une vision propre, un monde propre qui existait avant l'arrivée de la famille Sully et qui continuera d'exister, d'une façon ou d'une autre, après.
 
-> Sources : Pandorapedia, fiche officielle « [Mangkwan Clan](https://www.avatar.com/pandorapedia/mangkwan-clan) » (avatar.com, lue le 2 décembre 2026) ; Avatar Wiki Fandom.
+> Sources : Pandorapedia, fiche officielle « [Mangkwan Clan](https://www.avatar.com/pandorapedia/mangkwan-clan) » (avatar.com, lue le 2 décembre 2026) ; Avatar Wiki Fandom, page « [Varang](https://james-camerons-avatar.fandom.com/wiki/Varang) ».

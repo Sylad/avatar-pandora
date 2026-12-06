@@ -21,4 +21,4 @@ Quand les vents sont favorables, les Tlalim détellent leur windray pour qu'il a
 
 Le site LaughingPlace, à partir des images de tournage de *Fire and Ash*, le décrivait ainsi : l'élégance des raies manta, mêlée à l'étrangeté bioluminescente de la faune de Pandora.
 
-> Sources : Pandorapedia, fiches officielles « Windray », « Wind Trader Gondola » et « Tlalim Clan » (avatar.com, lues le 2 décembre 2026) ; LaughingPlace, « [Avatar: Fire and Ash Cast & James Cameron Reveal Secrets of the Wind Traders](https://www.laughingplace.com/disney-entertainment/avatar-fire-and-ash-wind-traders-breakdown/) » (4 décembre 2025).
+> Sources : Pandorapedia, fiches officielles « [Windray](https://www.avatar.com/pandorapedia/windray) », « [Wind Trader Gondola](https://www.avatar.com/pandorapedia/wind-trader-gondola) » et « [Tlalim Clan](https://www.avatar.com/pandorapedia/tlalim-clan) » (avatar.com, lues le 2 décembre 2026) ; LaughingPlace, « [Avatar: Fire and Ash Cast & James Cameron Reveal Secrets of the Wind Traders](https://www.laughingplace.com/disney-entertainment/avatar-fire-and-ash-wind-traders-breakdown/) » (4 décembre 2025).
