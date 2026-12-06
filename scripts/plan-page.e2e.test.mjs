@@ -399,7 +399,9 @@ test('sous chaque ligne : ni l’état du groupe répété, ni ligne vide ; apos
   assert.ok(items.length > 0);
   for (const [li, status] of items) {
     const text = decode(li.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
-    assert.doesNotMatch(text, /\b(en cours|prévu|livré)\b/i, `état répété : ${text}`);
+    // Mot entier au sens Unicode : le \b de JS (sans u) voit « é » comme une non-lettre, et
+    // « livrés » d'un titre public (L87) passait pour l'état « Livré ».
+    assert.doesNotMatch(text, /(?<!\p{L})(en cours|prévu|livré)(?!\p{L})/iu, `état répété : ${text}`);
     const meta = li.match(/<p class="plan-lot-meta"[^>]*>([\s\S]*?)<\/p>/);
     if (meta) assert.ok(decode(meta[1].replace(/<[^>]+>/g, '')).trim(), `ligne d’état vide : ${text}`);
     if (status === 'done') assert.match(li, /<time[^>]*datetime=/, 'date absente sous un lot livré');
