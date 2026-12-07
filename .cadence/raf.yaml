@@ -978,6 +978,7 @@ lots:
     title: "Sources sans adresse de page (revue L23 r2) : « Avatar Wiki Fandom » sans page (ash-people.md:33, varang.md:37), fiches Pandorapedia citées par titre sans lien (medusoide.md:26, nightwraith.md:24, windray.md:24, tlalim.md:32, peylak.md:29) alors que README:117 annonce « avec leur adresse »"
     status: done
     estimate: 1
+    delivered: { date: 2026-12-07, sha: f472901f2f167bcf4c81e1f0c143fb5d65a0ce5b }
     created: 2026-12-02
     review: { date: 2026-12-07, verdict: "conforme : 7 sources ont maintenant leur adresse, aucune source sans lien dans frontend/src/content ; plan-page.e2e.test.mjs à 402 lignes (plafond 409) sans assertion retirée, base eslint intacte ; tests e2e locaux jugés sur un dist périmé (non concluant)", commit: 37941821eff8754557e0a241c5a43f7e033de0dd }
     started: 2026-12-07
