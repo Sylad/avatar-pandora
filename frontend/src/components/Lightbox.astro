@@ -4,6 +4,9 @@
 
   Usage : tout `<img>` à l'intérieur d'un wrapper `[data-lightbox]` (ou portant
   directement l'attribut `data-lightbox`) déclenche l'overlay au clic.
+  Clavier (L88, WCAG 2.1.1) : l'image n'est pas focalisable ; on l'enveloppe d'un lien ou d'un
+  `<button data-lightbox-open>` (bandeau des fiches), qu'Entrée et Espace activent. À la fermeture,
+  le focus revient à ce qui l'avait avant l'ouverture.
   L'overlay se ferme via Esc, clic en dehors de l'image, ou bouton ✕.
 
   À inclure une fois dans BaseLayout.astro pour couvrir toutes les pages.
@@ -46,7 +49,7 @@
     };
 
     // Heuristique : on capture les <img> dans tout wrapper data-lightbox,
-    // OU les <img data-lightbox>, OU le lien qui enveloppe une image dans un
+    // OU les <img data-lightbox>, OU le lien ou le bouton qui enveloppe une image dans un
     // wrapper data-lightbox. On exclut <img> dans la sidebar/burger/logo.
     const matchTarget = (el) => {
       if (!(el instanceof Element)) return null;
@@ -56,14 +59,14 @@
       // Direct match
       if (el.tagName === 'IMG' && el.closest('[data-lightbox]')) return el;
       if (el.tagName === 'IMG' && el.hasAttribute('data-lightbox')) return el;
-      // Lien qui enveloppe l'image (captures des Nouveautés) : Entrée au clavier
-      // déclenche un clic dont la cible est le lien, pas l'image (L14).
-      const link = el.closest('a');
-      if (link && link.closest('[data-lightbox]')) {
-        const inner = link.querySelector('img');
-        if (inner) return inner;
-      }
-      return null;
+      // Lien (captures des Nouveautés, L14) ou bouton (bandeau des fiches, L88) qui porte l'image : Entrée,
+      // ou Espace sur un bouton, déclenche un clic dont la cible est lui, pas l'image.
+      return heldImage(el);
+    };
+    const heldImage = (el) => {
+      const holder = el.closest('a, button[data-lightbox-open]');
+      if (!holder || !holder.closest('[data-lightbox]')) return null;
+      return holder.querySelector('img');
     };
 
     // Closed lightbox : the <img> has no src and stays `hidden` (no empty
@@ -94,9 +97,21 @@
         p.dialog.style.setProperty('--cap-h', h);
       }
     };
+    // Ce qui avait le focus avant l'ouverture (bouton du bandeau, « Agrandir », lien d'une capture) : il le
+    // retrouve à la fermeture, quel que soit le navigateur (L88).
+    let returnFocus = null;
+    const rememberFocus = (dialog) => {
+      if (!dialog.hasAttribute('open')) returnFocus = document.activeElement;
+    };
+    const restoreFocus = () => {
+      const back = returnFocus;
+      returnFocus = null;
+      if (back instanceof HTMLElement && back.isConnected && back !== document.body) back.focus({ preventScroll: true });
+    };
     const open = (src, alt, natural, credit) => {
       const p = parts();
       if (!p) return false;
+      rememberFocus(p.dialog);
       const { dialog, img, cap } = p;
       if (sizeWatcher) { sizeWatcher.observe(img); sizeWatcher.observe(cap); }
       const scroller = dialog.querySelector('.eywa-lightbox__scroller');
@@ -150,6 +165,7 @@
         img.hidden = true;
       }
       document.documentElement.classList.remove('eywa-lightbox-open');
+      restoreFocus();
     };
     const isOpen = () => !!parts()?.dialog.hasAttribute('open');
 
@@ -182,6 +198,7 @@
     });
     // Page quittée visionneuse ouverte (retour arrière) : pas de défilement bloqué.
     document.addEventListener('astro:after-swap', () => {
+      returnFocus = null;
       document.documentElement.classList.remove('eywa-lightbox-open');
     });
   })();

@@ -84,6 +84,12 @@ l'eau) : bouton « Agrandir » dans le coin (icône seule sous 640 px, 44 px), q
 aucun contexte WebGL. Aucun chiffre de fluidité tiré de Chromium sans tête (mesure dans le vrai Chrome de mini-blue). Contrôlé par
 `scripts/water.test.mjs` et `scripts/water-ripple.e2e.test.mjs` (déformation mesurée en pixels autour du doigt).
 
+Visionneuse au clavier (L88, WCAG 2.1.1) : une `<img>` ne prend pas le focus, donc toute image qui ouvre la visionneuse est
+portée par un élément focalisable — bouton `data-lightbox-open` du bandeau des fiches (`EntryCover`, nom « Agrandir l’image : »
++ texte alternatif, anneau tracé dans l'image), « Agrandir » des fiches de l'océan, lien des captures des Nouveautés. À la
+fermeture, le focus revient à ce qui l'avait. Contrôlé par `scripts/lightbox-keyboard.e2e.test.mjs` (page de clan : Tab,
+Entrée, Échap, Espace, « Fermer » ; tout bandeau de `dist/` porte un bouton).
+
 Pattern technique réutilisable : `CinemaCanvas` mode `'time'` + `CycleBackdrop` qui cross-fade les images sur le même clock. Voir `frontend/src/components/cinema/`.
 
 ## Pas de ChatGPT — silence complet

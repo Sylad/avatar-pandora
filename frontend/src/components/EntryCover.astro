@@ -10,6 +10,9 @@
   avec sa source et sa licence (« Image générée pour Eywa avec Stable Diffusion XL 1.0… »). Fiche sans image mais avec
   page officielle : visuel par défaut, puis le lien seul. Fiche de l’océan (`water`, L36) : le bandeau
   ondoie sous le doigt (WaterRipple, posé dans le cadre de l’image).
+  Clavier (L88, WCAG 2.1.1) : hors fiche de l’océan, l’image est dans un bouton (`data-lightbox-open`) que
+  Entrée et Espace activent ; son nom est « Agrandir l’image : » suivi du texte alternatif. Fiche de l’océan :
+  le bouton « Agrandir » de WaterRipple tient ce rôle (un toucher sur l’eau n’ouvre pas la visionneuse).
 */
 import CoverFallback from './CoverFallback.astro';
 import WaterRipple from './WaterRipple.astro';
@@ -36,9 +39,17 @@ const size = isIllustration(cover) ? ILLUSTRATION_SIZES.fiche : undefined;
 {src && (coverCredit || pandorapedia) ? (
   <figure class="mb-12">
     <div class="relative aspect-[21/9] rounded-md overflow-hidden border border-eywa-text-muted/20" data-lightbox>
-      <img src={src} alt={coverAlt ?? title} width={size?.width} height={size?.height}
-           data-credit={coverCredit} decoding="async" class="w-full h-full object-cover" />
-      {water && <WaterRipple />}
+      {water ? (
+        <img src={src} alt={coverAlt ?? title} width={size?.width} height={size?.height}
+             data-credit={coverCredit} decoding="async" class="w-full h-full object-cover" />
+        <WaterRipple />
+      ) : (
+        <button type="button" class="cover-zoom" data-lightbox-open>
+          <span class="sr-only">Agrandir l’image&nbsp;: </span>
+          <img src={src} alt={coverAlt ?? title} width={size?.width} height={size?.height}
+               data-credit={coverCredit} decoding="async" class="w-full h-full object-cover" />
+        </button>
+      )}
     </div>
     <figcaption class="entry-cover-caption mt-2 text-sm text-eywa-text-muted font-body flex flex-wrap items-center gap-x-2">
       {coverCredit && <span class="entry-cover-credit text-xs">{coverCredit}</span>}
@@ -51,8 +62,11 @@ const size = isIllustration(cover) ? ILLUSTRATION_SIZES.fiche : undefined;
   </figure>
 ) : src ? (
   <div class="relative aspect-[21/9] rounded-md overflow-hidden mb-12 border border-eywa-text-muted/20" data-lightbox>
-    <img src={src} alt={coverAlt ?? title} width={size?.width} height={size?.height}
-         decoding="async" class="w-full h-full object-cover" />
+    <button type="button" class="cover-zoom" data-lightbox-open>
+      <span class="sr-only">Agrandir l’image&nbsp;: </span>
+      <img src={src} alt={coverAlt ?? title} width={size?.width} height={size?.height}
+           decoding="async" class="w-full h-full object-cover" />
+    </button>
   </div>
 ) : pandorapedia ? (
   <div class="mb-12">
@@ -69,3 +83,32 @@ const size = isIllustration(cover) ? ILLUSTRATION_SIZES.fiche : undefined;
     <CoverFallback label={section} size={150} />
   </div>
 )}
+
+<style>
+  /* Bouton qui porte l'image du bandeau (L88) : il prend tout le cadre, sans rien changer au rendu. */
+  .cover-zoom {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: zoom-in;
+  }
+  /* Le cadre coupe ce qui dépasse (overflow hidden) : anneau tracé DANS l'image, par un calque posé sur elle,
+     cerclé de sombre des deux côtés pour se détacher de toute image, même claire (WCAG 1.4.11, 2.4.13 ;
+     mêmes couleurs que « Agrandir »). */
+  .cover-zoom { position: relative; }
+  .cover-zoom:focus-visible { outline: none; }
+  .cover-zoom:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 2px solid #5fffe6;
+    border-radius: 4px;
+    box-shadow: 0 0 0 4px rgba(10, 10, 31, 0.92), inset 0 0 0 4px rgba(10, 10, 31, 0.92);
+    pointer-events: none;
+  }
+</style>
