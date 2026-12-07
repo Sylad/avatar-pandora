@@ -31,18 +31,9 @@ const decode = (s) => s
   .replaceAll('&amp;', '&');
 
 // Tous les fichiers texte d'un dossier construit.
-function distFiles(root) {
-  const files = [];
-  const walk = (dir) => {
-    for (const e of readdirSync(dir, { withFileTypes: true })) {
-      const p = join(dir, e.name);
-      if (e.isDirectory()) walk(p);
-      else if (['.html', '.js', '.mjs', '.json', '.css', '.txt', '.xml', '.svg', '.map', '.webmanifest'].includes(extname(e.name))) files.push(p);
-    }
-  };
-  walk(root);
-  return files;
-}
+const TEXT_EXT = ['.html', '.js', '.mjs', '.json', '.css', '.txt', '.xml', '.svg', '.map', '.webmanifest'];
+const distFiles = (root) => readdirSync(root, { recursive: true, withFileTypes: true })
+  .filter((e) => e.isFile() && TEXT_EXT.includes(extname(e.name))).map((e) => join(e.parentPath, e.name));
 
 // Cherche chaque texte privé dans chaque fichier : texte brut, entités HTML décodées
 // (&#39; &amp; &laquo; …) et échappements JSON/JS (\u00e9) ramenés au caractère.
