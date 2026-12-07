@@ -1027,9 +1027,12 @@ lots:
     finished: 2026-12-07
   - id: L89
     title: "Tests du compteur d'étapes (suite de la relecture Codex de L87 r2) : plan-public.test.mjs:249 et plan-steps.e2e.test.mjs:29 attendent le total hors « dropped » seulement, alors que la page applique aussi le filtre des titres non publics — un lot avec une sous-tâche privée ferait rougir les tests à tort ; et le contrôle unitaire du plan réel ne charge pas les titres des Nouveautés (2 lignes sur 8 contrôlées). Mesure : les deux tests passent avec une sous-tâche privée injectée, et le contrôle unitaire couvre les 8 lignes"
-    status: todo
+    status: done
     estimate: 0.25
     created: 2026-12-04
+    review: { date: 2026-12-07, verdict: "conforme : tests seuls (plan-public, plan-steps e2e) + export isPrivateTitle ; porte complète verte à 7a22141", commit: 7a221415ec11d1bcdaec33c2ccd1c4181e6b0b8b }
+    started: 2026-12-07
+    finished: 2026-12-07
 acknowledged:
   - { sha: cef464dffb920ea7b161b1b0e06fe54d3efbdcc4, subject: "plan: verdicts UX de Sylvain enregistrés, trois bloquants de la revue des Personnages clos", date: 2026-10-10, reason: entretien du plan et régénération des Nouveautés }
   - { sha: 4bc75e983dc5bff0366190611a9c578d4ed071c8, subject: "plan: prototype Pandora vivant clos, cinq idées retenues par Sylvain posées après les images", date: 2026-10-10, reason: entretien du plan et régénération des Nouveautés (fichier désormais déclaré dérivé) }
