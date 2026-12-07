@@ -62,6 +62,9 @@ const DENY = [
   /\bcsrf\b/, /x-forwarded/, /forgeable/, /\bauth/, /bypass/,
 ];
 const isDenied = (title: unknown) => DENY.some((re) => re.test(fold(String(title ?? ''))));
+/** Titre privé (liste noire sécurité) : un lot ainsi titré est masqué, une sous-tâche ainsi titrée n'est pas comptée
+ * (`stepsOf`). Exporté pour les tests qui recalculent l'avancement (L89). */
+export const isPrivateTitle = (title: unknown): boolean => isDenied(title);
 
 /** Noms de technique : le visiteur lit ce qui change pour lui, pas comment c'est fait. */
 const TECH = [

@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { publicPlan, stepsOf, parsePublicPlan, loadPublicPlan, publicTitleOf, newsTitlesByLot, checkPublicTitle, publicTitleText, planSummary, stepsLabel, RECENT_DONE } from '../frontend/src/lib/plan-public.ts';
+import { publicPlan, stepsOf, parsePublicPlan, loadPublicPlan, publicTitleOf, newsTitlesByLot, checkPublicTitle, publicTitleText, planSummary, stepsLabel, isPrivateTitle, RECENT_DONE } from '../frontend/src/lib/plan-public.ts';
 
 const { parse } = createRequire(new URL('../frontend/package.json', import.meta.url))('yaml');
 
@@ -209,6 +209,11 @@ test('L87 — avancement : un lot livré compte toutes ses étapes comme faites,
   assert.deepEqual(stepsOf('done', undefined), { done: 1, total: 1 });
   assert.deepEqual(stepsOf('done', []), { done: 1, total: 1 });
   assert.deepEqual(stepsOf('done', [t('dropped')]), { done: 1, total: 1 }, 'seulement abandonnées : comme sans sous-tâche');
+  // L89 : une sous-tâche au titre privé (liste noire) n'est pas comptée non plus.
+  const priv = (status) => ({ id: 'p', title: 'Faille de sécurité', status });
+  assert.deepEqual(stepsOf('done', [t('todo'), priv('todo')]), { done: 1, total: 1 });
+  assert.deepEqual(stepsOf('doing', [t('done'), t('todo'), priv('done')]), { done: 1, total: 2 });
+  assert.equal(stepsOf('todo', [priv('todo')]), undefined);
   // Lot livré : total = sous-tâches non abandonnées (revue Codex de L87), toutes faites, quel que soit leur état noté.
   assert.deepEqual(stepsOf('done', [t('todo')]), { done: 1, total: 1 });
   assert.deepEqual(stepsOf('done', [t('todo'), t('todo')]), { done: 2, total: 2 });
@@ -238,15 +243,54 @@ test('L87 — avancement : un lot livré compte toutes ses étapes comme faites,
   assert.equal(stepsLabel(p.done[3].tasks), '3\u00a0étapes\u00a0faites\u00a0sur\u00a03');
   assert.deepEqual(p.doing[0].tasks, { done: 1, total: 3 });
   assert.equal(p.todo[0].tasks, undefined);
-  // Le vrai plan : chaque lot livré publié affiche la valeur attendue, recalculée ici depuis raf.yaml
-  // (sous-tâches non abandonnées, 1 s'il n'y en a pas), toutes faites.
-  const rafPath = new URL('../.cadence/raf.yaml', import.meta.url).pathname;
-  const raw = new Map(parse(readFileSync(rafPath, 'utf8')).lots.map((l) => [l.id, l]));
-  const real = loadPublicPlan(rafPath);
-  assert.ok(real.done.length > 0);
-  for (const l of real.done) {
-    // Lot fusionné (même titre public) : étapes additionnées.
-    const total = [l.id, ...(l.also ?? [])].reduce((n, id) => n + Math.max((raw.get(id).tasks ?? []).filter((x) => x.status !== 'dropped').length, 1), 0);
-    assert.deepEqual(l.tasks, { done: total, total }, `${l.id} livré : ${JSON.stringify(l.tasks)}, attendu ${total} sur ${total}`);
+});
+
+// L89 (relecture Codex de L87 r2) : l'avancement attendu se recalcule avec LES DEUX filtres de la page — sous-tâches
+// abandonnées et sous-tâches au titre privé (liste noire) —, et le vrai plan se lit avec les titres des Nouveautés,
+// comme au build (sans eux, seuls les lots à `public:` sortaient : 8 lignes, dont 2 seulement parmi les 8 de la page).
+const PRIVATE_TASKS = [
+  { id: 'tp1', title: 'Faille de sécurité privée', status: 'todo' },
+  { id: 'tp2', title: 'Jeton secret à changer', status: 'done' },
+];
+const keptTasks = (raw) => (raw.tasks ?? []).filter((x) => x.status !== 'dropped' && !isPrivateTitle(x.title));
+const expectedSteps = (rawById, line) => {
+  const ids = [line.id, ...(line.also ?? [])];
+  if (line.status === 'done') {
+    const n = ids.reduce((acc, id) => acc + Math.max(keptTasks(rawById.get(id)).length, 1), 0);
+    return { done: n, total: n };
   }
+  const kept = ids.flatMap((id) => keptTasks(rawById.get(id)));
+  return kept.length ? { done: kept.filter((x) => x.status === 'done').length, total: kept.length } : undefined;
+};
+const checkLines = (p, rawById, label) => {
+  for (const l of [...p.doing, ...p.todo, ...p.done]) {
+    const want = expectedSteps(rawById, l);
+    assert.deepEqual(l.tasks, want, `${label} — ${l.id} (${l.status}) : ${JSON.stringify(l.tasks)}, attendu ${JSON.stringify(want)}`);
+  }
+};
+
+test('L89 — le vrai plan, titres des Nouveautés compris : les 8 lignes livrées et toutes les autres ont l’avancement attendu', () => {
+  const rafPath = new URL('../.cadence/raf.yaml', import.meta.url).pathname;
+  const news = JSON.parse(readFileSync(new URL('../frontend/public/nouveautes-data/nouveautes.json', import.meta.url), 'utf8')).entries;
+  const rawLots = parse(readFileSync(rafPath, 'utf8')).lots;
+  const real = loadPublicPlan(rafPath, news);
+  assert.equal(real.done.length, RECENT_DONE, `${real.done.length} lignes livrées contrôlées sur ${RECENT_DONE}`);
+  checkLines(real, new Map(rawLots.map((l) => [l.id, l])), 'plan réel');
+});
+
+test('L89 — une sous-tâche privée injectée dans chaque lot du vrai plan : ni comptée par la page, ni attendue par le test', () => {
+  const news = JSON.parse(readFileSync(new URL('../frontend/public/nouveautes-data/nouveautes.json', import.meta.url), 'utf8')).entries;
+  const rawLots = parse(readFileSync(new URL('../.cadence/raf.yaml', import.meta.url), 'utf8')).lots;
+  const injected = rawLots.map((l) => ({ ...l, tasks: [...(l.tasks ?? []), ...PRIVATE_TASKS] }));
+  for (const t of PRIVATE_TASKS) assert.ok(isPrivateTitle(t.title), `« ${t.title} » doit être un titre privé`);
+  const newsTitles = newsTitlesByLot(news);
+  const before = publicPlan({ lots: rawLots }, { newsTitles });
+  const after = publicPlan({ lots: injected }, { newsTitles });
+  // Mêmes lignes, même avancement : la sous-tâche privée ne compte pas.
+  assert.deepEqual(after, before);
+  assert.equal(after.done.length, RECENT_DONE);
+  checkLines(after, new Map(injected.map((l) => [l.id, l])), 'plan réel + sous-tâches privées');
+  // L'injection mord : sans le filtre des titres privés, chaque ligne livrée attendrait 2 étapes de plus par lot.
+  const naive = (l) => [l.id, ...(l.also ?? [])].reduce((n, id) => n + Math.max((injected.find((r) => r.id === id).tasks).filter((x) => x.status !== 'dropped').length, 1), 0);
+  for (const l of after.done) assert.ok(naive(l) > l.tasks.total, `${l.id} : injection sans effet sur le décompte naïf`);
 });
