@@ -1035,6 +1035,7 @@ lots:
     title: "Tests du compteur d'étapes (suite de la relecture Codex de L87 r2) : plan-public.test.mjs:249 et plan-steps.e2e.test.mjs:29 attendent le total hors « dropped » seulement, alors que la page applique aussi le filtre des titres non publics — un lot avec une sous-tâche privée ferait rougir les tests à tort ; et le contrôle unitaire du plan réel ne charge pas les titres des Nouveautés (2 lignes sur 8 contrôlées). Mesure : les deux tests passent avec une sous-tâche privée injectée, et le contrôle unitaire couvre les 8 lignes"
     status: done
     estimate: 0.25
+    delivered: { date: 2026-12-30, sha: df4c30202d90844887b045a8807f28a1608c87bf }
     created: 2026-12-04
     review: { date: 2026-12-07, verdict: "conforme : tests seuls (plan-public, plan-steps e2e) + export isPrivateTitle ; porte complète verte à 7a22141", commit: 7a221415ec11d1bcdaec33c2ccd1c4181e6b0b8b }
     started: 2026-12-07
