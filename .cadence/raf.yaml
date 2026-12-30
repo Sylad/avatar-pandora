@@ -1042,9 +1042,12 @@ lots:
     finished: 2026-12-07
   - id: L90
     title: "La porte de tests dure 20 min pour un site statique : la ramener sous 8 min sans perdre un contrôle utile (D-135)"
-    status: todo
+    status: done
     estimate: 1
     created: 2026-12-30
+    review: { date: 2026-12-30, verdict: "conforme : revue auto 828ad64b992d9eb1d7a157fa166bdde01dc045d6 (.cadence/revues/avatar-pandora-L90.md), reporté sur main 32c80ff", commit: 32c80ff86a461da6ce53580dbb6fc01b3d0199c7, time: "18:44", instant: "2026-12-30T17:44:28.402Z" }
+    started: 2026-12-30
+    finished: 2026-12-30
   - id: L91
     title: "Mise à jour mensuelle des technos et dépendances (D-1 du registre parent) : versions mineures et correctifs, majeures proposées à part ; noter chaque régression trouvée et sa correction"
     status: todo
