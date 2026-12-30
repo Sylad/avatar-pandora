@@ -165,6 +165,14 @@ fiches = leur `summary`, index, méta et 404 = texte dédié ; `lib/meta-descrip
 `scripts/meta-description.test.mjs` (aucun doublon, ≤ 160, cohérente avec le résumé ou le titre).
 `EYWA_E2E_SHOTS=<dossier>` enregistre des captures de /nouveautes/ à 1440, 390 et 320 px.
 
+Durée de la porte (L90, 30-12-2026) : suite de 1 545 s avant (3 travailleurs, 3 670 s cumulées) ; après, environ 930 s cumulées, soit
+5 à 6 min estimées build compris (fichiers mesurés par lots, pas encore la porte d'un seul tenant), pour une cible de 8 min. Pour la tenir : `setupBrowser` donne un navigateur et un serveur par FICHIER, jamais
+un par test ni un seul pour toute la porte (mesuré : 76 s contre 31 s, tout le WebGL passe alors par un seul processus graphique) ;
+un balayage charge la page UNE fois et change largeur et texte dedans (`setText`, `sharedSweep` de `lib/title-sweep.mjs`) ;
+transitions menées à leur fin (`finishTransitions` de `lib/ambience.mjs`), pas attendues ; ambiance WebGL éteinte (`reducedMotion: 'reduce'`
+ou `pauseAmbience`) quand le test ne la regarde pas, jamais pour un contraste ; plusieurs textes par capture (`lib/contrast.mjs`) ;
+ce qui se lit dans `dist/` se lit sans navigateur.
+
 ⚠ ClientRouter : un script `is:inline` identique sur toutes les pages ne s'exécute qu'au premier
 chargement, alors que le DOM est remplacé à chaque navigation. Poser les écouteurs une seule fois
 sur `document` et retrouver les éléments à chaque événement (cf. tiroir de CodexLayout, Lightbox).
@@ -269,8 +277,8 @@ jamais coupés (`EXCEPTIONS` sans trait ; titre de carte à l'espacement normal 
 (`PERSON_NAMES` de `lib/prose-breaks.ts`) en `<span class="prose-name">` (`hyphens: manual`), jamais césurés dans le texte des
 fiches et des Nouveautés (revue UX de L74, M1 : 313 « Qua-ritch », « Ron-gloa »… ; P8) — un nouveau nom de 8 lettres ou plus s'y ajoute (liste exportée en `PERSON_NAME_SOURCE`, lue par P8) ; Chromium ne césure pas un mot collé à une espace insécable (guillemets), d'où un `<span>` nu
 autour (`proseSegments`). Voile et titre resserrés sous 12,5 em. À propos : sources et sites sur deux colonnes seulement si la
-page fait 24 em de sa police (768 px texte 195 % débordait) ; règle « adresse » unique `addressParts`. Contrôlé par P7 (toutes
-les fiches), P2, P3 et P4 (texte contre le bord de sa carte) de `title-breaks-pages.e2e.test.mjs` et `prose-breaks.test.mjs`.
+page fait 24 em de sa police (768 px texte 195 % débordait) ; règle « adresse » unique `addressParts`. Contrôlé par P7 à P9 (toutes
+les fiches) de `title-breaks-fiches.e2e.test.mjs`, P2, P3 et P4 (texte contre le bord de sa carte) de `title-breaks-pages.e2e.test.mjs` et `prose-breaks.test.mjs`.
 
 Typographie du texte courant (L76) : résumé d'une fiche (`summary` du front matter) rendu par `proseInlineHtml`
 (`lib/prose-breaks.ts`, via `ProseText.astro`) en tête de fiche ET sur sa carte (`EntryCard`) : emphase Markdown `*…*`,

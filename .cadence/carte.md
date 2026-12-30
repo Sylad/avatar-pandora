@@ -78,3 +78,9 @@
 - Écran : `/plan-de-travail/`, ligne « N étape(s) faite(s) sur N » sous chaque lot de « Récemment livré ».
 - Règle (`stepsOf`, `lib/plan-public.ts`) : un lot livré compte TOUTES ses étapes comme faites — total = sous-tâches hors `dropped` (1 s'il n'y en a pas), faites = ce total, quel que soit l'état noté de chacune. Le total ne baisse jamais à la livraison (revue Codex : la 1re passe ne gardait que les `done`, « 1 sur 1 » pour [todo, todo]). En cours / prévu inchangés : faites sur non abandonnées, rien sans sous-tâche. Lignes fondues (même titre public) : étapes additionnées.
 - Tests : `scripts/plan-public.test.mjs` (cas livrés [todo, todo] → 2/2, [done, done, todo, dropped] → 3/3, fusion → 3/3 ; vrai plan comparé à la valeur recalculée depuis raf.yaml) et `scripts/plan-steps.e2e.test.mjs` (texte de chaque ligne de la page construite contre raf.yaml, lignes fondues comprises).
+
+## Durée de la porte de tests (L90)
+
+- Aucun écran. Workflow : `npm run build` puis `npm run test:scripts` ; suite de 1 545 s avant, 5 à 6 min estimées après (3 travailleurs, fichiers mesurés par lots).
+- Décisions : un navigateur et un serveur par fichier de tests (un seul pour toute la porte est 2,5 fois plus lent : un seul processus graphique) ; page chargée une fois, largeurs et tailles de texte changées dedans ; ambiance WebGL éteinte hors des tests qui la regardent ; aucun contrôle retiré.
+- Fichiers : `scripts/lib/e2e-dist.mjs`, `ambience.mjs`, `contrast.mjs`, `title-sweep.mjs` ; P7 à P9 dans `title-breaks-fiches.e2e.test.mjs`, visionneuse des Nouveautés dans `nouveautes-visionneuse.e2e.test.mjs`.
