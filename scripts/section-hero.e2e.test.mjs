@@ -3,7 +3,7 @@
 // Lit frontend/dist ; skip sans playwright-core/Chromium.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { setupBrowser } from './lib/e2e-dist.mjs';
+import { nextFrames, setupBrowser } from './lib/e2e-dist.mjs';
 
 const PAGES = ['/personnages/', '/bestiaire/', '/clans/', '/pandora/', '/flore/', '/films/', '/engins/'];
 
@@ -11,12 +11,13 @@ test('bandeau de section : aucun texte rogné de 320 à 1440 px, ratio 16:10 (21
   const env = await setupBrowser(t);
   if (!env) return;
   const failures = [];
-  for (const width of [320, 360, 390, 767, 768, 800, 900, 1000, 1280, 1440]) {
-    const context = await env.browser.newContext({ viewport: { width, height: 700 } });
-    const page = await context.newPage();
-    for (const path of PAGES) {
-      await page.goto(`${env.base}${path}`, { waitUntil: 'load' });
-      await page.evaluate(() => document.fonts.ready);
+  const page = await env.browser.newPage({ viewport: { width: 320, height: 700 }, reducedMotion: 'reduce' });
+  for (const path of PAGES) {
+    await page.goto(`${env.base}${path}`, { waitUntil: 'load' }); // une fois par page, redimensionnée ensuite (L90)
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 360, 390, 767, 768, 800, 900, 1000, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 700 });
+      await nextFrames(page);
       const m = await page.evaluate(() => {
         const hero = document.querySelector('.section-hero');
         const h = hero.getBoundingClientRect();
@@ -32,7 +33,7 @@ test('bandeau de section : aucun texte rogné de 320 à 1440 px, ratio 16:10 (21
       const max = (width >= 768 ? 21 / 9 : 1.6) + 0.02;
       if (m.ratio > max) failures.push(`${path} @${width}px : ratio ${m.ratio.toFixed(2)} > ${max.toFixed(2)}`);
     }
-    await context.close();
   }
+  await page.close();
   assert.deepEqual(failures, []);
 });

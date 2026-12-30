@@ -8,6 +8,7 @@
 // Lit frontend/dist (lancer `npm run build` avant) ; skip sans playwright-core/Chromium.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { finishTransitions, pauseAmbience } from './lib/ambience.mjs';
 import { setupBrowser, nextFrames } from './lib/e2e-dist.mjs';
 
 const SIZES = [[320, 568], [390, 844], [1280, 720]];
@@ -16,6 +17,7 @@ const PAGES = ['/pandora/', '/langue/'];
 
 async function pageAt(env, width, height, px) {
   const context = await env.browser.newContext({ viewport: { width, height }, reducedMotion: 'no-preference' });
+  await pauseAmbience(context); // les trois ronds restent rendus, sans l'ambiance WebGL derrière (L90)
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   await cdp.send('Page.setFontSizes', { fontSizes: { standard: px } });
@@ -99,10 +101,6 @@ function assertBand(list, where) {
     `${where} : ronds de la bande pas sur la même ligne ${JSON.stringify(shown.map((b) => [b.sel, Math.round(b.top), Math.round(b.bottom)]))}`);
 }
 
-// Fin des transitions et animations finies de la page, sur son horloge (L68).
-const settle = (page) => page.evaluate(() => Promise.all(document.getAnimations()
-  .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))));
-
 for (const [width, height] of SIZES) {
   for (const px of FONTS) {
     test(`tiroir @${width}×${height}, police ${px} px : boutons loin du logo et des liens, fermé, ouvert, défilé`, { timeout: 180_000 }, async (t) => {
@@ -131,9 +129,9 @@ for (const [width, height] of SIZES) {
         if (drawer) {
           const open = async () => {
             await page.click('#eywa-burger');
+            await finishTransitions(page);
             await page.waitForFunction(() => Math.abs(document.getElementById('eywa-sidebar').getBoundingClientRect().left) < 1);
-            // Fin du glissement et du fondu sur l'horloge de la page (aucun délai fixe, L68).
-            await settle(page);
+            await finishTransitions(page); // fin du glissement et du fondu, sans les attendre (L90)
           };
           await open();
           const max = await page.evaluate(() => { const s = document.getElementById('eywa-sidebar'); return s.scrollHeight - s.clientHeight; });
@@ -152,7 +150,7 @@ for (const [width, height] of SIZES) {
             if (how === 'la croix') await open();
             await close();
             await page.waitForFunction(() => !document.documentElement.hasAttribute('data-drawer-open'));
-            await settle(page);
+            await finishTransitions(page);
             const where = await check(`refermé par ${how}`);
             assertBand(await page.evaluate(band), where);
           }

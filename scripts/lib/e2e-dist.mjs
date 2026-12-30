@@ -5,6 +5,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { after } from 'node:test';
 
 export const DIST = fileURLToPath(new URL('../../frontend/dist/', import.meta.url));
 
@@ -58,7 +59,9 @@ export function guardNetwork(page, t) {
         }
         t.diagnostic(`réseau de la machine changé, ${url} rechargée (${lost.length} requête(s) perdue(s))`);
       } catch (e) {
-        if (!NETWORK_CHANGED.test(String(e?.message)) || attempt >= 3) throw e;
+        // La navigation peut aussi mourir sans nommer la cause (L90 : « interrupted by another navigation to
+        // chrome-error:// ») : la requête perdue relevée pendant l'essai la dit.
+        if (!(NETWORK_CHANGED.test(String(e?.message)) || (lost.length && /chrome-error:/.test(String(e?.message)))) || attempt >= 3) throw e;
         t.diagnostic(`réseau de la machine changé, ${url} rechargée (navigation perdue)`);
       } finally {
         page.off('requestfailed', onFail);
@@ -67,17 +70,19 @@ export function guardNetwork(page, t) {
   };
 }
 
-// Renvoie { browser, base } ou null (test passé en skip) ; ferme tout en fin de test.
-// `scrollbars: true` garde les barres de défilement classiques (15 px) : Chromium sans tête les
-// masque, et un débordement qui ne se voit qu'avec elles (clientWidth < largeur de la fenêtre) échappe alors.
-export async function setupBrowser(t, { scrollbars = false } = {}) {
+// Chromium et serveur du FICHIER de tests (L90) : un processus Node par fichier, donc un seul lancement par fichier et par
+// réglage de `scrollbars`, au lieu d'un par test. Jamais un navigateur commun à plusieurs fichiers : tous passeraient par
+// son unique processus graphique (rendu logiciel), mesuré 2,4 fois plus lent que trois navigateurs (76 s contre 31 s).
+const shared = new Map();
+let server = null;
+
+async function launchBrowser(scrollbars) {
   let chromium;
   try {
     const require = createRequire(new URL('../../frontend/package.json', import.meta.url));
     ({ chromium } = require('playwright-core'));
   } catch {
-    t.skip('playwright-core non installé');
-    return null;
+    return { skip: 'playwright-core non installé' };
   }
   // Chromium sans tête lancé SANS DISPLAY ni WAYLAND_DISPLAY (L32) : sous WSL2, ces variables (WSLg)
   // font parfois attendre le processus GPU 70 à 105 s avant la première image (mesuré : 1 lancement
@@ -85,38 +90,54 @@ export async function setupBrowser(t, { scrollbars = false } = {}) {
   const env = { ...process.env };
   delete env.DISPLAY;
   delete env.WAYLAND_DISPLAY;
-  let browser;
   try {
-    browser = await chromium.launch({ env, ...(scrollbars ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {}) });
+    return { browser: await chromium.launch({ env, ...(scrollbars ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {}) }) };
   } catch (e) {
-    t.skip(`Chromium indisponible (${String(e.message).split('\n')[0]})`);
+    return { skip: `Chromium indisponible (${String(e.message).split('\n')[0]})` };
+  }
+}
+
+after(async () => {
+  for (const launched of shared.values()) await (await launched).browser?.close();
+  if (server) (await server).close();
+});
+
+// Renvoie { browser, base } ou null (test passé en skip). `browser` ouvre des contextes propres au test (stockage, réglages
+// et caches séparés), tous fermés à la fin du test ; le navigateur lui-même est fermé à la fin du fichier.
+// `scrollbars: true` garde les barres de défilement classiques (15 px) : Chromium sans tête les
+// masque, et un débordement qui ne se voit qu'avec elles (clientWidth < largeur de la fenêtre) échappe alors.
+export async function setupBrowser(t, { scrollbars = false } = {}) {
+  // Navigateur tombé pendant un test : le test suivant en relance un, il n'hérite pas de la panne.
+  const previous = await shared.get(scrollbars);
+  if (!previous?.browser?.isConnected()) shared.set(scrollbars, launchBrowser(scrollbars));
+  const { browser, skip } = await shared.get(scrollbars);
+  if (skip) {
+    t.skip(skip);
     return null;
   }
+  server ??= serveDist();
+  const contexts = [];
   // Délais par défaut de Playwright (30 s) relevés (L68) : ce sont des garde-fous contre un blocage, pas une exigence.
   // Sous charge 40-70 (autres runs sur Big-Blue), un `goto` jusqu'à `load` ou une action dont Playwright attend la
   // stabilité sur deux images dépassait 30 s sans aucun défaut de la page ; le délai du test borne toujours l'ensemble.
-  const newContext = browser.newContext.bind(browser);
-  browser.newContext = async (options) => {
-    const context = await newContext(options);
+  const newContext = async (options) => {
+    const context = await browser.newContext(options);
+    contexts.push(context);
     context.setDefaultTimeout(120_000);
     context.setDefaultNavigationTimeout(180_000);
     context.on('page', (page) => guardNetwork(page, t));
     return context;
   };
-  const newPage = browser.newPage.bind(browser);
-  browser.newPage = async (options) => {
-    const page = await newPage(options);
-    page.context().setDefaultTimeout(120_000);
-    page.context().setDefaultNavigationTimeout(180_000);
+  // Comme browser.newPage de Playwright : un contexte par page, fermé avec elle.
+  const newPage = async (options) => {
+    const context = await newContext(options);
+    const page = await context.newPage();
     guardNetwork(page, t);
+    page.close = () => context.close();
     return page;
   };
-  const server = await serveDist();
-  t.after(async () => {
-    await browser.close();
-    await new Promise((r) => server.close(r));
-  });
-  return { browser, base: `http://127.0.0.1:${server.address().port}` };
+  t.after(() => Promise.all(contexts.map((c) => c.close().catch(() => {}))));
+  return { browser: { newContext, newPage }, base: `http://127.0.0.1:${(await server).address().port}` };
 }
 
 // Attend `n` images rendues (requestAnimationFrame), sans délai propre : seul celui du test borne l'attente (L60).
@@ -154,111 +175,5 @@ export function nextFrames(page, n = 2) {
   }), n);
 }
 
-// Contraste au PIRE PIXEL d'un texte posé sur un fond non uni (image, vidéo).
-// Deux captures de la boîte de l'élément : texte transparent (le fond tel qu'il est
-// vu derrière les lettres, ombre portée comprise), puis texte visible ; les pixels qui
-// changent sont ceux des glyphes. Pour chacun, contraste couleur du texte / pixel du fond.
-// Renvoie { worst, glyphs } (ratio minimal, nombre de pixels de glyphes mesurés).
-export async function worstPixelContrast(page, selector) {
-  const el = page.locator(selector).first();
-  const box = await el.boundingBox();
-  const clip = { x: Math.floor(box.x), y: Math.floor(box.y), width: Math.ceil(box.width), height: Math.ceil(box.height) };
-  const color = await el.evaluate((n) => getComputedStyle(n).color);
-  await el.evaluate((n) => { n.dataset.prevColor = n.style.color; n.style.setProperty('color', 'transparent', 'important'); });
-  const bg = await page.screenshot({ clip, animations: 'disabled' });
-  await el.evaluate((n) => { n.style.color = n.dataset.prevColor; delete n.dataset.prevColor; });
-  const fg = await page.screenshot({ clip, animations: 'disabled' });
-  return page.evaluate(async ({ bg, fg, color }) => {
-    const load = async (b64) => {
-      const img = new Image();
-      img.src = `data:image/png;base64,${b64}`;
-      await img.decode();
-      const c = document.createElement('canvas');
-      c.width = img.width; c.height = img.height;
-      const ctx = c.getContext('2d');
-      ctx.drawImage(img, 0, 0);
-      return ctx.getImageData(0, 0, c.width, c.height).data;
-    };
-    const [a, b] = [await load(bg), await load(fg)];
-    const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
-    const lum = (r, g, bl) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(bl);
-    const [r, g, bl] = color.match(/[\d.]+/g).map(Number);
-    const L = lum(r, g, bl);
-    let worst = Infinity; let glyphs = 0;
-    for (let i = 0; i < a.length; i += 4) {
-      const diff = Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
-      // Cœur des glyphes seulement : le pixel rendu est proche de la couleur du texte
-      // (l'anticrénelage des bords mélange texte et fond, il ne se mesure pas).
-      const near = Math.abs(b[i] - r) + Math.abs(b[i + 1] - g) + Math.abs(b[i + 2] - bl) < 60;
-      if (diff < 30 || !near) continue;
-      glyphs++;
-      const B = lum(a[i], a[i + 1], a[i + 2]);
-      const ratio = (Math.max(L, B) + 0.05) / (Math.min(L, B) + 0.05);
-      if (ratio < worst) worst = ratio;
-    }
-    return { worst, glyphs };
-  }, { bg: bg.toString('base64'), fg: fg.toString('base64'), color });
-}
-
-// Contraste de l'ANNEAU autour des glyphes (méthode du relecteur UX L14) : pixels à 2 px
-// au plus des lettres, hors lettres, comparés à la couleur du texte, sur plusieurs images
-// de l'animation de fond. Le masque des glyphes est pris texte magenta, sans ombre ni
-// particules. Renvoie { share, p1, min, ring } (part des pixels < 4,5:1, 1er percentile).
-export async function ringContrast(page, selector, { frames = 8, gap = 350 } = {}) {
-  const el = page.locator(selector).first();
-  const box = await el.boundingBox();
-  const vw = page.viewportSize().width;
-  const clip = { x: Math.max(0, Math.floor(box.x - 4)), y: Math.max(0, Math.floor(box.y - 4)), width: Math.ceil(Math.min(box.width + 8, vw - Math.max(0, box.x - 4))), height: Math.ceil(box.height + 8) };
-  const color = await el.evaluate((n) => getComputedStyle(n).color);
-  const tag = await page.addStyleTag({ content: `canvas{visibility:hidden!important} ${selector}{color:#ff00ff!important;text-shadow:none!important}` });
-  const maskShot = await page.screenshot({ clip });
-  await tag.evaluate((n) => n.remove());
-  const shots = [];
-  for (let f = 0; f < frames; f++) {
-    await page.waitForTimeout(gap);
-    shots.push((await page.screenshot({ clip })).toString('base64'));
-  }
-  return page.evaluate(async ({ mask, shots, color }) => {
-    const load = async (b64) => {
-      const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
-      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-      const x = c.getContext('2d'); x.drawImage(img, 0, 0);
-      return { w: img.width, h: img.height, d: x.getImageData(0, 0, img.width, img.height).data };
-    };
-    const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
-    const L = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-    const [r, g, b] = color.match(/[\d.]+/g).map(Number);
-    const Lt = L(r, g, b);
-    const m = await load(mask);
-    const glyph = new Uint8Array(m.w * m.h);
-    for (let i = 0; i < m.w * m.h; i++) {
-      const R = m.d[i * 4], G = m.d[i * 4 + 1], B = m.d[i * 4 + 2];
-      if (R - G > 25 && B - G > 25) glyph[i] = 1;
-    }
-    const ring = [];
-    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
-      if (glyph[y * m.w + x]) continue;
-      let near = false;
-      for (let dy = -2; dy <= 2 && !near; dy++) for (let dx = -2; dx <= 2; dx++) {
-        const yy = y + dy, xx = x + dx;
-        if (yy >= 0 && yy < m.h && xx >= 0 && xx < m.w && glyph[yy * m.w + xx]) { near = true; break; }
-      }
-      if (near) ring.push(y * m.w + x);
-    }
-    const ratios = [];
-    for (const s of shots) {
-      const d = (await load(s)).d;
-      for (const i of ring) {
-        const B = L(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]);
-        ratios.push((Math.max(Lt, B) + 0.05) / (Math.min(Lt, B) + 0.05));
-      }
-    }
-    ratios.sort((a, c) => a - c);
-    return {
-      ring: ring.length,
-      min: ratios[0],
-      p1: ratios[Math.floor(ratios.length * 0.01)],
-      share: ratios.filter((x) => x < 4.5).length / ratios.length,
-    };
-  }, { mask: maskShot.toString('base64'), shots, color });
-}
+// Contrastes mesurés en pixels : lib/contrast.mjs (L90), repris ici pour les tests qui les importent d'ici.
+export { ringContrasts, worstPixelContrast, worstPixelContrasts } from './contrast.mjs';

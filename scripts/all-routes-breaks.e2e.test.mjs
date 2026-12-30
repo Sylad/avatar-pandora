@@ -1,5 +1,5 @@
 // L78 — la règle des titres des fiches (titleBreaks : coupure aux seuls U+00AD, avec un trait) sur TOUTES les pages de
-// frontend/dist, pas seulement sur les listes fixes de title-breaks-pages (P1, P7). QA de L74 en prod (24-11-2026) : à
+// frontend/dist, pas seulement sur les listes fixes de title-breaks-pages (P1) et title-breaks-fiches (P7). QA de L74 (24-11-2026) : à
 // 320 px texte 200 %, /films/avatar-2009/ coupait « Avata|r », « producti|on », « synopsi|s » sans trait et /films/ son
 // bandeau lettre à lettre ; /about/ « refactorin|gui.com ». Cause reproduite : la feuille de CodexLayout, qui déclarait
 // le conteneur `eywa-codex`, refusée par le serveur (500, le même QA en a vu sur /bestiaire/pali/) — toutes les règles
@@ -20,6 +20,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { DIST, nextFrames, setupBrowser } from './lib/e2e-dist.mjs';
+import { finishTransitions } from './lib/ambience.mjs';
 import { titleLines } from './lib/title-lines.mjs';
 import { wordBreaks } from './lib/word-breaks.mjs';
 import { EXCEPTIONS, syllableBreaks } from '../frontend/src/lib/title-breaks.ts';
@@ -60,7 +61,7 @@ async function narrowPage(browser, fontPx = null) {
 async function settle(page) {
   await page.evaluate(() => document.fonts.ready);
   await nextFrames(page, 2);
-  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => {}))));
+  await finishTransitions(page); // état lu à leur fin, sans les attendre (L90 : 0,3 s par vue)
   await nextFrames(page, 1);
 }
 
@@ -138,18 +139,18 @@ test('R2 — toutes les pages, 320 px texte 200 %, seule la feuille globale char
   const context = await env.browser.newContext({ viewport: { width: 320, height: 900 }, reducedMotion: 'reduce' });
   let refused = 0;
   let kept = 0;
+  const sheets = new Map(); // corps de chaque feuille, lu une fois : les pages se partagent les mêmes (L90)
   await context.route('**/_astro/*.css', async (route) => {
     // Requête abandonnée par la navigation suivante (ECONNRESET sous charge, porte du 25-11) : rien à servir.
-    let response;
-    let body;
+    const url = route.request().url();
     try {
-      response = await route.fetch();
-      body = await response.text();
+      if (!sheets.has(url)) sheets.set(url, await (await route.fetch()).text());
     } catch {
       await route.abort().catch(() => {});
       return;
     }
-    if (body.includes('.title-word')) { kept++; await route.fulfill({ response, body }).catch(() => {}); } else { refused++; await route.fulfill({ status: 500, body: '' }).catch(() => {}); }
+    const body = sheets.get(url);
+    if (body.includes('.title-word')) { kept++; await route.fulfill({ contentType: 'text/css', body }).catch(() => {}); } else { refused++; await route.fulfill({ status: 500, body: '' }).catch(() => {}); }
   });
   const page = await context.newPage();
   const failures = [];

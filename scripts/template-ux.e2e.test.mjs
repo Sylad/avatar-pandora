@@ -2,6 +2,7 @@
 // skip sans playwright-core/Chromium.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { freeze, thaw } from './lib/ambience.mjs';
 import { setupBrowser, worstPixelContrast } from './lib/e2e-dist.mjs';
 
 const PAGES = ['/', '/about/', '/pandora/', '/clans/', '/clans/anurai/', '/videos/', '/langue/', '/nouveautes/', '/plan-de-travail/'];
@@ -10,7 +11,7 @@ for (const path of PAGES) {
   test(`R1 — ${path} : « Aller au contenu » est le premier arrêt de Tab, caché hors focus, et mène au contenu (WCAG 2.4.1)`, { timeout: 60_000 }, async (t) => {
     const env = await setupBrowser(t);
     if (!env) return;
-    const page = await env.browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const page = await env.browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     await page.goto(`${env.base}${path}`, { waitUntil: 'load' });
     const skip = page.getByRole('link', { name: 'Aller au contenu', exact: true });
     assert.equal(await skip.count(), 1);
@@ -33,7 +34,7 @@ for (const path of PAGES) {
 test('R1 — le lien d’évitement fonctionne encore après une navigation ClientRouter', { timeout: 60_000 }, async (t) => {
   const env = await setupBrowser(t);
   if (!env) return;
-  const page = await env.browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const page = await env.browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   await page.goto(`${env.base}/pandora/`, { waitUntil: 'load' });
   await page.locator('#eywa-sidebar a[href="/clans/"]').click();
   await page.waitForURL('**/clans/');
@@ -48,7 +49,7 @@ for (const path of PAGES.filter((p) => p !== '/' && p !== '/about/')) {
   test(`R2 — ${path} : chaque repère de navigation porte un nom, et deux repères n’ont jamais le même (WCAG 1.3.1 / ARIA11)`, { timeout: 60_000 }, async (t) => {
     const env = await setupBrowser(t);
     if (!env) return;
-    const page = await env.browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const page = await env.browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     await page.goto(`${env.base}${path}`, { waitUntil: 'load' });
     const names = await page.evaluate(() =>
       [...document.querySelectorAll('nav, aside, [role="navigation"], [role="complementary"]')]
@@ -69,15 +70,17 @@ for (const width of [1440, 390]) {
     const page = await context.newPage();
     const sel = '.vid-section-intro';
     const failures = [];
+    await page.goto(`${env.base}/videos/`, { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(800); // particules apparues
     for (const frame of [1, 2, 3]) {
-      await page.goto(`${env.base}/videos/`, { waitUntil: 'load' });
-      await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(800 + 700 * frame);
-      await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
+      await page.waitForTimeout(700); // écart voulu : une autre image de l'ambiance (page chargée une seule fois, L90)
+      await freeze(page);
       await page.locator(sel).first().scrollIntoViewIfNeeded();
       const { worst, glyphs } = await worstPixelContrast(page, sel);
       assert.ok(glyphs > 20, `glyphes non détectés (image ${frame})`);
       if (worst < 4.5) failures.push(`image ${frame} : ${worst.toFixed(2)}:1`);
+      await thaw(page);
     }
     assert.deepEqual(failures, []);
     await context.close();
@@ -87,7 +90,7 @@ for (const width of [1440, 390]) {
 test('R3 — la classe .codex-text-veil est appliquée à chaque intro de section de /videos/', { timeout: 60_000 }, async (t) => {
   const env = await setupBrowser(t);
   if (!env) return;
-  const page = await env.browser.newPage({ viewport: { width: 390, height: 844 } });
+  const page = await env.browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   await page.goto(`${env.base}/videos/`, { waitUntil: 'load' });
   const total = await page.locator('.vid-section-intro').count();
   assert.ok(total >= 3);
@@ -97,7 +100,7 @@ test('R3 — la classe .codex-text-veil est appliquée à chaque intro de sectio
 test('R4 — aucune page de premier niveau ne déborde à 320 px, barre de défilement comprise (WCAG 1.4.10)', { timeout: 120_000 }, async (t) => {
   const env = await setupBrowser(t, { scrollbars: true });
   if (!env) return;
-  const page = await env.browser.newPage({ viewport: { width: 320, height: 568 } });
+  const page = await env.browser.newPage({ viewport: { width: 320, height: 568 }, reducedMotion: 'reduce' });
   const wide = [];
   for (const path of PAGES) {
     await page.goto(`${env.base}${path}`, { waitUntil: 'load' });

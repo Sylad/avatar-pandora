@@ -9,18 +9,13 @@
 // Texte agrandi joué comme la revue : taille de police de <html>. Lit frontend/dist ; skip sans playwright-core/Chromium.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nextFrames, setupBrowser } from './lib/e2e-dist.mjs';
+import { setupBrowser } from './lib/e2e-dist.mjs';
 import { titleLines } from './lib/title-lines.mjs';
+import { setText } from './lib/title-sweep.mjs';
 import { syllableBreaks } from '../frontend/src/lib/title-breaks.ts';
 
 const SHY = '­';
 const SECTIONS = ['/bestiaire/', '/pandora/', '/clans/', '/flore/', '/personnages/', '/films/', '/engins/'];
-
-async function setText(page, factor) {
-  await page.evaluate((f) => { document.documentElement.style.fontSize = `calc(109.375% * ${f})`; }, factor);
-  await page.evaluate(() => document.fonts.ready);
-  await nextFrames(page, 2);
-}
 
 // Sélectionne tout le texte de l'élément, Ctrl+C, puis lit le presse-papier (texte et HTML).
 async function copyOf(page, selector) {
@@ -166,10 +161,11 @@ test('C3 — coupures de 320 à 1440 px, texte 125 à 200 % (150 % compris, L73)
   if (!env) return;
   const failures = [];
   let cuts = 0;
-  for (const width of [320, 390, 768, 1024, 1280, 1440]) {
-    const page = await env.browser.newPage({ viewport: { width, height: 900 } });
-    for (const path of SECTIONS) {
-      await page.goto(env.base + path, { waitUntil: 'load' });
+  const page = await env.browser.newPage({ viewport: { width: 320, height: 900 }, reducedMotion: 'reduce' });
+  for (const path of SECTIONS) {
+    await page.goto(env.base + path, { waitUntil: 'load' }); // une fois par section : largeurs et tailles changent dedans (L90)
+    for (const width of [320, 390, 768, 1024, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
       for (const factor of [1.25, 1.5, 1.75, 2]) {
         await setText(page, factor);
         for (const r of await titleLines(page)) {
@@ -187,8 +183,8 @@ test('C3 — coupures de 320 à 1440 px, texte 125 à 200 % (150 % compris, L73)
         }
       }
     }
-    await page.close();
   }
+  await page.close();
   assert.ok(cuts > 100, `${cuts} coupures seulement : la mesure ne voit plus les titres coupés`);
   assert.deepEqual(failures, [], `${failures.length} défaut(s) :\n${failures.slice(0, 30).join('\n')}`);
 });

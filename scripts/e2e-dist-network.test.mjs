@@ -5,8 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { guardNetwork } from './lib/e2e-dist.mjs';
 
-// Page factice : `losses[k]` = requêtes perdues pendant la k-ième navigation.
-function fakePage(losses) {
+// Page factice : `losses[k]` = requêtes perdues pendant la k-ième navigation, `errors[k]` = message de son échec.
+function fakePage(losses, errors = []) {
   const listeners = new Set();
   let calls = 0;
   return {
@@ -17,7 +17,8 @@ function fakePage(losses) {
       for (const lost of losses[calls] ?? []) {
         for (const fn of listeners) fn({ url: () => lost, failure: () => ({ errorText: 'net::ERR_NETWORK_CHANGED' }) });
       }
-      calls++;
+      const error = errors[calls++];
+      if (error) throw new Error(error);
       return { status: () => 200, url };
     },
   };
@@ -44,4 +45,25 @@ test('trois tentatives amputées : goto échoue avec les requêtes perdues', asy
     return true;
   });
   assert.equal(page.calls, 3);
+});
+
+// Porte de L90 : message relevé tel quel dans la mesure de référence du 30-12 (text-size, /clans/anurai/).
+const INTERRUPTED = 'page.goto: Navigation to "http://x/clans/anurai/" is interrupted by another navigation to "chrome-error://chromewebdata/"';
+
+test('navigation interrompue par la page d’erreur après une requête perdue par le réseau : rejouée', async () => {
+  const page = fakePage([['http://x/clans/anurai/'], []], [INTERRUPTED]);
+  const t = fakeT();
+  guardNetwork(page, t);
+  assert.equal((await page.goto('http://x/clans/anurai/')).status(), 200);
+  assert.equal(page.calls, 2);
+  assert.equal(t.notes.length, 1);
+});
+
+test('navigation interrompue sans requête perdue par le réseau, ou autre échec : jamais rejouée', async () => {
+  for (const [lost, message] of [[[], INTERRUPTED], [['http://x/a.css'], 'page.goto: Timeout 180000ms exceeded.']]) {
+    const page = fakePage([lost, []], [message]);
+    guardNetwork(page, fakeT());
+    await assert.rejects(page.goto('http://x/clans/anurai/'), { message });
+    assert.equal(page.calls, 1);
+  }
 });

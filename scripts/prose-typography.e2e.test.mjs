@@ -9,7 +9,7 @@
 //      ligne qui commence par l'un d'eux.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { DIST, setupBrowser, nextFrames } from './lib/e2e-dist.mjs';
 
@@ -42,7 +42,7 @@ function allPages(dir = DIST) {
 test('T1 — résumé de /personnages/grace/ : italique rendu, aucun astérisque (fiche et carte)', { timeout: 120_000 }, async (t) => {
   const env = await setupBrowser(t);
   if (!env) return;
-  const page = await env.browser.newPage({ viewport: { width: 390, height: 900 } });
+  const page = await env.browser.newPage({ viewport: { width: 390, height: 900 }, reducedMotion: 'reduce' });
   await page.goto(`${env.base}/personnages/grace/`, { waitUntil: 'load' });
   const fiche = await page.evaluate(() => {
     const p = document.querySelector('.entry-summary');
@@ -63,22 +63,22 @@ test('T1 — résumé de /personnages/grace/ : italique rendu, aucun astérisque
   assert.equal(card.em, 'Pandora Botanical Anatomy');
 });
 
-test('T1b — aucune fiche ni carte ne montre d\'astérisque de Markdown dans un résumé', { timeout: 300_000 }, async (t) => {
-  const env = await setupBrowser(t);
-  if (!env) return;
-  const page = await env.browser.newPage({ viewport: { width: 1280, height: 900 } });
+// Lu dans le HTML construit (L90) : le texte d'un résumé est celui du build, aucun script du site ne le réécrit.
+test('T1b — aucune fiche ni carte ne montre d\'astérisque de Markdown dans un résumé', (t) => {
+  if (!existsSync(DIST)) return t.skip('frontend/dist absent : lancer le build');
   for (const url of [...SECTIONS.map((s) => `/${s}/`), ...fiches()]) {
-    await page.goto(`${env.base}${url}`, { waitUntil: 'load' });
-    const bad = await page.evaluate(() =>
-      [...document.querySelectorAll('.entry-summary, .entry-card__summary')].map((p) => p.textContent).filter((s) => /[*_]/.test(s)));
-    assert.deepEqual(bad, [], `${url} : résumé avec Markdown brut`);
+    const html = readFileSync(join(DIST, url, 'index.html'), 'utf8');
+    const texts = [...html.matchAll(/<p [^>]*class="(?:[^"]* )?(?:entry-summary|entry-card__summary)[ "][^>]*>([\s\S]*?)<\/p>/g)]
+      .map((m) => m[1].replace(/<[^>]+>/g, ''));
+    assert.ok(texts.length > 0, `${url} : aucun résumé trouvé`);
+    assert.deepEqual(texts.filter((s) => /[*_]/.test(s)), [], `${url} : résumé avec Markdown brut`);
   }
 });
 
 test('T2 — la lueur d\'un terme du lore ne s\'allume jamais au milieu d\'un mot (« Pandorapedia »)', { timeout: 300_000 }, async (t) => {
   const env = await setupBrowser(t);
   if (!env) return;
-  const page = await env.browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const page = await env.browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
   let terms = 0;
   let pedia = 0;
   for (const url of fiches()) {
@@ -117,7 +117,7 @@ test('T3 — ponctuation haute jamais précédée d\'une espace sécable, jamais
   if (!env) return;
   const pages = allPages();
   assert.ok(pages.length >= 80, `pages trouvées dans dist/ : ${pages.length}`);
-  const page = await env.browser.newPage({ viewport: { width: 390, height: 900 } });
+  const page = await env.browser.newPage({ viewport: { width: 390, height: 900 }, reducedMotion: 'reduce' });
   const failures = [];
   for (const url of pages) {
     await page.goto(`${env.base}${url}`, { waitUntil: 'load' });

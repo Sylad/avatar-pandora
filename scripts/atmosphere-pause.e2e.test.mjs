@@ -55,7 +55,7 @@ for (const path of PAGES) {
       const page = await context.newPage();
       await page.goto(`${env.base}${path}`, { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(1500);
+      await page.waitForSelector('canvas', { state: 'attached' }); // l'ambiance est montée ; `moves` constate qu'elle bouge
 
       const btn = page.locator('#eywa-atmo-toggle');
       assert.equal(await btn.count(), 1, 'un bouton de pause #eywa-atmo-toggle');
@@ -76,8 +76,8 @@ for (const path of PAGES) {
 
       const frames = [];
       for (let i = 0; i < 4; i++) {
+        if (i > 0) await page.waitForTimeout(1000); // 3 s entre la première et la dernière image
         frames.push(await frame(page));
-        await page.waitForTimeout(1000);
       }
       assert.equal(new Set(frames).size, 1, `${path} @${width}px : l’image a changé pendant 3 s de pause`);
       assert.deepEqual(await runningAnimations(page), [], 'animations CSS encore en cours');

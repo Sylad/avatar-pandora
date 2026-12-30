@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { DIST, setupBrowser } from './lib/e2e-dist.mjs';
+import { DIST, nextFrames, setupBrowser } from './lib/e2e-dist.mjs';
 
 const CSS = readFileSync(new URL('../frontend/src/styles/global.css', import.meta.url), 'utf8');
 const PAGES = ['/', '/about/', '/pandora/', '/pandora/eywa/', '/bestiaire/', '/clans/', '/flore/', '/personnages/',
@@ -13,8 +13,8 @@ const PAGES = ['/', '/about/', '/pandora/', '/pandora/eywa/', '/bestiaire/', '/c
 
 // Page d'un Chromium dont la « taille de la police » du navigateur est réglée à `px` (réglage
 // standard de Chromium, posé par le protocole DevTools : Page.setFontSizes).
-async function pageWithDefaultFontSize(env, px) {
-  const page = await env.browser.newPage({ viewport: { width: 1280, height: 800 } });
+async function pageWithDefaultFontSize(env, px, options = {}) {
+  const page = await env.browser.newPage({ viewport: { width: 1280, height: 800 }, ...options });
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Page.setFontSizes', { fontSizes: { standard: px } });
   return page;
@@ -99,33 +99,42 @@ test('R1 — toutes les pages, police du navigateur de 16 à 32 px, largeurs de 
   if (!env) return;
   assert.ok(ALL_PAGES.length >= 81, `${ALL_PAGES.length} pages construites trouvées dans dist/ (81 attendues)`);
   // Une page Chromium par réglage de police, trois à la fois (cinq chargeaient la machine au point de
-  // faire tomber un autre fichier de la suite) : ~2 000 chargements en une minute environ.
+  // faire tomber un autre fichier de la suite).
   const queue = [...FONT_SIZES];
   const lane = async () => {
     const out = [];
-    for (let px = queue.shift(); px !== undefined; px = queue.shift()) out.push(...await checkFontSize(px));
+    for (let px = queue.shift(); px !== undefined; px = queue.shift()) out.push(...await checkFontSize(env, px));
     return out;
   };
   const failures = (await Promise.all([lane(), lane(), lane()])).flat();
   assert.deepEqual(failures, [], `${failures.length} défaut(s) :\n${failures.join('\n')}`);
-
-  async function checkFontSize(px) {
-    const page = await pageWithDefaultFontSize(env, px);
-    const out = [];
-    for (const width of WIDTHS) {
-      await page.setViewportSize({ width, height: 800 });
-      for (const path of ALL_PAGES) {
-        await page.goto(env.base + path, { waitUntil: 'load' });
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-        if (overflow > 0) out.push(`${path} @${width}px police ${px} : défilement horizontal de ${overflow}px`);
-        const clipped = await clippedText(page);
-        if (clipped.length) out.push(`${path} @${width}px police ${px} : texte coupé — ${clipped.join(' ; ')}`);
-      }
-    }
-    await page.close();
-    return out;
-  }
 });
+
+// L90 : chaque page est chargée une fois par réglage de police, puis la fenêtre change de largeur dedans (~400 chargements
+// au lieu de ~2 000). Mouvement réduit : l'ambiance WebGL ne tourne pas, aucune règle de mouvement réduit ne touche le texte.
+async function eachWidth(page, base, widths, height, check) {
+  for (const path of ALL_PAGES) {
+    await page.goto(base + path, { waitUntil: 'load' });
+    for (const width of widths) {
+      await page.setViewportSize({ width, height });
+      await nextFrames(page);
+      await check(path, width);
+    }
+  }
+}
+
+async function checkFontSize(env, px) {
+  const page = await pageWithDefaultFontSize(env, px, { reducedMotion: 'reduce' });
+  const out = [];
+  await eachWidth(page, env.base, WIDTHS, 800, async (path, width) => {
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (overflow > 0) out.push(`${path} @${width}px police ${px} : défilement horizontal de ${overflow}px`);
+    const clipped = await clippedText(page);
+    if (clipped.length) out.push(`${path} @${width}px police ${px} : texte coupé — ${clipped.join(' ; ')}`);
+  });
+  await page.close();
+  return out;
+}
 
 test('R2 — le lien d’évitement est le premier arrêt de Tab, avant la barre latérale, et mène au contenu', { timeout: 120_000 }, async (t) => {
   const env = await setupBrowser(t);
@@ -216,6 +225,28 @@ test('R1 — police du navigateur à 20, 24 et 32 px : une navigation reste visi
 // réglage par défaut (Prolemuris, Omatikaya, Sturmbeest…). Toutes les pages, largeurs de téléphone.
 const DEFAULT_WIDTHS = [320, 360, 375, 390, 414];
 
+const splitWords = (page) => page.evaluate(() => {
+  const out = [];
+  // Résumé de carte tronqué par -webkit-line-clamp : le mot coupé par les points de
+  // suspension a deux boîtes, ce n'est pas une césure. Réponse mémorisée par élément.
+  const clampedMemo = new Map();
+  const clamped = (el) => {
+    if (!el || el === document.body) return false;
+    if (!clampedMemo.has(el)) clampedMemo.set(el, getComputedStyle(el).webkitLineClamp !== 'none' || clamped(el.parentElement));
+    return clampedMemo.get(el);
+  };
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!n.textContent.trim() || n.parentElement.closest('script, style, svg') || clamped(n.parentElement)) continue;
+    for (const m of n.textContent.matchAll(/\S+/g)) {
+      const r = document.createRange();
+      r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+      if (r.getClientRects().length > 1 && !/[-‑­/]/.test(m[0])) out.push(m[0]);
+    }
+  }
+  return [...new Set(out)].slice(0, 8);
+});
+
 // L56 : avec une barre de défilement classique (15 px), la colonne est plus étroite que la fenêtre
 // (clientWidth 305 à 320 px) : le titre, calculé sur la largeur de la fenêtre, y était coupé.
 for (const scrollbars of [false, true]) {
@@ -223,36 +254,12 @@ test(`R1 — réglage par défaut, 320 à 414 px${scrollbars ? ', barre de défi
   const env = await setupBrowser(t, { scrollbars });
   if (!env) return;
   assert.ok(ALL_PAGES.length >= 81, `${ALL_PAGES.length} pages construites trouvées dans dist/ (81 attendues)`);
-  const page = await env.browser.newPage({ viewport: { width: 320, height: 568 } });
+  const page = await env.browser.newPage({ viewport: { width: 320, height: 568 }, reducedMotion: 'reduce' });
   const failures = [];
-  for (const width of DEFAULT_WIDTHS) {
-    await page.setViewportSize({ width, height: 568 });
-    for (const path of ALL_PAGES) {
-      await page.goto(env.base + path, { waitUntil: 'load' });
-      const split = await page.evaluate(() => {
-        const out = [];
-        // Résumé de carte tronqué par -webkit-line-clamp : le mot coupé par les points de
-        // suspension a deux boîtes, ce n'est pas une césure. Réponse mémorisée par élément.
-        const clampedMemo = new Map();
-        const clamped = (el) => {
-          if (!el || el === document.body) return false;
-          if (!clampedMemo.has(el)) clampedMemo.set(el, getComputedStyle(el).webkitLineClamp !== 'none' || clamped(el.parentElement));
-          return clampedMemo.get(el);
-        };
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-          if (!n.textContent.trim() || n.parentElement.closest('script, style, svg') || clamped(n.parentElement)) continue;
-          for (const m of n.textContent.matchAll(/\S+/g)) {
-            const r = document.createRange();
-            r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
-            if (r.getClientRects().length > 1 && !/[-‑­/]/.test(m[0])) out.push(m[0]);
-          }
-        }
-        return [...new Set(out)].slice(0, 8);
-      });
-      if (split.length) failures.push(`${path} @${width}px police par défaut${scrollbars ? ', barre classique' : ''} : ${split.join(', ')}`);
-    }
-  }
+  await eachWidth(page, env.base, DEFAULT_WIDTHS, 568, async (path, width) => {
+    const split = await splitWords(page);
+    if (split.length) failures.push(`${path} @${width}px police par défaut${scrollbars ? ', barre classique' : ''} : ${split.join(', ')}`);
+  });
   await page.close();
   assert.deepEqual(failures, [], `${failures.length} page(s) avec un mot coupé :\n${failures.join('\n')}`);
 });

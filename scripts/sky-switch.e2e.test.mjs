@@ -14,6 +14,7 @@
 // Lit frontend/dist.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { pauseAmbience } from './lib/ambience.mjs';
 import { nextFrames, setupBrowser } from './lib/e2e-dist.mjs';
 
 const PAGES = ['/', '/pandora/', '/flore/', '/bestiaire/'];
@@ -24,6 +25,7 @@ const NIGHT = new Date('2026-11-22T23:30:00+01:00');
 
 async function newPage(env, { width, height, reducedMotion = 'no-preference', big = false, time }) {
   const context = await env.browser.newContext({ viewport: { width, height }, reducedMotion, timezoneId: 'Europe/Paris' });
+  await pauseAmbience(context); // seule la place des boutons et du panneau compte ici (L90)
   // Texte à 200 % : taille de police de base doublée (réglage du navigateur, pas zoom de page).
   if (big) await context.addInitScript(() => {
     document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '200%'; }, { once: true });

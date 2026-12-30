@@ -6,7 +6,8 @@
 // Lit frontend/dist ; skip sans playwright-core/Chromium.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nextFrames, ringContrast, setupBrowser, worstPixelContrast } from './lib/e2e-dist.mjs';
+import { freeze, thaw } from './lib/ambience.mjs';
+import { nextFrames, ringContrasts, setupBrowser, worstPixelContrast } from './lib/e2e-dist.mjs';
 
 // En-tête commun des pages méta (components/MetaHeader.astro) : Nouveautés et Plan de
 // travail (L20), mesurés tous les deux.
@@ -21,13 +22,14 @@ test('en-tête de /nouveautes/ et /plan-de-travail/ ≥ 4,5:1 au pire pixel du f
   for (const path of PAGES) for (const width of [1440, 390]) {
     const context = await env.browser.newContext({ viewport: { width, height: width > 1000 ? 900 : 844 }, deviceScaleFactor: 2 });
     const page = await context.newPage();
+    await page.goto(`${env.base}${path}`, { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(800); // particules apparues
     for (const frame of [1, 2, 3]) {
-      // Une image différente de l'animation à chaque tour : page rechargée, attente variable,
-      // puis boucle de rendu des particules suspendue le temps des mesures.
-      await page.goto(`${env.base}${path}`, { waitUntil: 'load' });
-      await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(800 + 700 * frame);
-      await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
+      // Une image différente de l'animation à chaque tour (page chargée une seule fois, L90), boucle de rendu des
+      // particules suspendue le temps des mesures.
+      await page.waitForTimeout(700);
+      await freeze(page);
       for (const sel of SELECTORS) {
         // Halo du curseur (au bureau) posé au centre du texte mesuré : le pire cas.
         const box = await page.locator(sel).boundingBox();
@@ -39,6 +41,7 @@ test('en-tête de /nouveautes/ et /plan-de-travail/ ≥ 4,5:1 au pire pixel du f
         assert.ok(glyphs > 20, `${where} : glyphes non détectés`);
         if (worst < 4.5) failures.push(`${where} : ${worst.toFixed(2)}:1`);
       }
+      await thaw(page);
     }
     await context.close();
   }
@@ -63,8 +66,9 @@ test('en-tête de /nouveautes/ et /plan-de-travail/ : anneau de 2 px autour des 
     // l'ambiance tourner 1,5 s : sinon la première capture attendait une image au-delà de 30 s.
     await nextFrames(page);
     await page.waitForTimeout(1500);
-    for (const sel of SELECTORS) {
-      const { ring, min, p1, share } = await ringContrast(page, sel);
+    const rings = await ringContrasts(page, SELECTORS); // les trois textes sur les mêmes 8 images (L90)
+    for (const [i, sel] of SELECTORS.entries()) {
+      const { ring, min, p1, share } = rings[i];
       const where = `${path} ${sel} @${width}px`;
       report.push(`${where} : anneau ${ring} px, min ${min.toFixed(2)}, p1 % ${p1.toFixed(2)}, sous 4,5 : ${(share * 100).toFixed(2)} %`);
       assert.ok(ring > 50, `${where} : anneau non détecté`);

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DIST, setupBrowser } from './lib/e2e-dist.mjs';
+import { DIST, nextFrames, setupBrowser } from './lib/e2e-dist.mjs';
 
 const DOC = fileURLToPath(new URL('../docs/qa/expectations.md', import.meta.url));
 const SECTIONS = ['pandora', 'clans', 'bestiaire', 'flore', 'personnages', 'films', 'engins'];
@@ -103,15 +103,17 @@ function fiches() {
   return out;
 }
 
-for (const width of [390, 1440]) {
-  test(`R4 — toutes les fiches @${width}px : .entry-body non vide et vide ≥ 16 px entre deux paragraphes voisins`, { timeout: 300_000 }, async (t) => {
-    const env = await setupBrowser(t);
-    if (!env) return;
-    const page = await env.browser.newPage({ viewport: { width, height: 900 } });
-    const urls = fiches();
-    assert.ok(urls.length >= 60, `fiches trouvées : ${urls.length}`);
-    for (const url of urls) {
-      await page.goto(`${env.base}${url}`, { waitUntil: 'load' });
+test('R4 — toutes les fiches @390px et @1440px : .entry-body non vide et vide ≥ 16 px entre deux paragraphes voisins', { timeout: 300_000 }, async (t) => {
+  const env = await setupBrowser(t);
+  if (!env) return;
+  const page = await env.browser.newPage({ viewport: { width: 390, height: 900 }, reducedMotion: 'reduce' });
+  const urls = fiches();
+  assert.ok(urls.length >= 60, `fiches trouvées : ${urls.length}`);
+  for (const url of urls) {
+    await page.goto(`${env.base}${url}`, { waitUntil: 'load' }); // une fois par fiche, les deux largeurs dedans (L90)
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await nextFrames(page);
       const m = await page.evaluate(() => {
         const body = document.querySelector('article .entry-body');
         const ps = body ? [...body.querySelectorAll(':scope > p')] : [];
@@ -119,14 +121,17 @@ for (const width of [390, 1440]) {
           present: !!body,
           texte: body ? body.textContent.trim().length : 0,
           gaps: ps.slice(1).map((p, i) => p.getBoundingClientRect().top - ps[i].getBoundingClientRect().bottom),
+          vw: innerWidth,
         };
       });
-      assert.ok(m.present, `${url} : pas de .entry-body`);
-      assert.ok(m.texte > 0, `${url} : .entry-body vide`);
-      for (const g of m.gaps) assert.ok(g >= 16, `${url} : vide ${g.toFixed(1)} px entre deux paragraphes`);
+      const where = `${url} @${width}px`;
+      assert.equal(m.vw, width, `${where} : fenêtre non redimensionnée`);
+      assert.ok(m.present, `${where} : pas de .entry-body`);
+      assert.ok(m.texte > 0, `${where} : .entry-body vide`);
+      for (const g of m.gaps) assert.ok(g >= 16, `${where} : vide ${g.toFixed(1)} px entre deux paragraphes`);
     }
-  });
-}
+  }
+});
 
 test('R7 — expectations.md décrit /videos/ et /clans/ (lien d\'évitement, repères nommés, voile, 320 px) et les pages construites portent lien, repères et voile (le 320 px est mesuré par template-ux R4)', (t) => {
   const md = readFileSync(DOC, 'utf8');

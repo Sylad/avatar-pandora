@@ -9,7 +9,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { nextFrames, setupBrowser, worstPixelContrast } from './lib/e2e-dist.mjs';
+import { nextFrames, setupBrowser, worstPixelContrasts } from './lib/e2e-dist.mjs';
 
 const SHOTS = process.env.EYWA_E2E_SHOTS;
 const PAGES = ['/', '/clans/omatikaya/'];
@@ -270,12 +270,15 @@ test('texte et menu ≥ 4,5:1 au pire pixel avec la mousse allumée au plus dens
     assert.ok((await freezeMoss(page, { commit: true })) >= 4, `${path} ${label} : taches allumées à figer`);
     await page.waitForTimeout(300);
     const show = (v) => page.evaluate((v) => { document.getElementById('eywa-moss').style.visibility = v; }, v);
+    // Tous les éléments lus dans les mêmes captures (L90) : l'image est figée, une paire sans la mousse, une avec.
+    const sels = all ? Array.from({ length: n }, (_, i) => `${sel} >> nth=${i}`) : [sel];
+    await show('hidden');
+    const without = await worstPixelContrasts(page, sels);
+    await show('visible');
+    const withMoss = await worstPixelContrasts(page, sels);
     for (let i = 0; i < n; i++) {
-      const one = all ? `${sel} >> nth=${i}` : sel;
-      await show('hidden');
-      const base = await worstPixelContrast(page, one);
-      await show('visible');
-      const { worst, glyphs } = await worstPixelContrast(page, one);
+      const base = without[i];
+      const { worst, glyphs } = withMoss[i];
       const where = `${path} ${label}${all ? ` n°${i + 1}` : ''} @${vp[0]}px`;
       t.diagnostic(`${where} : ${worst.toFixed(2)}:1 avec la mousse, ${base.worst.toFixed(2)}:1 sans (${glyphs} px)`);
       assert.ok(glyphs > 20, `${where} : glyphes non détectés`);
