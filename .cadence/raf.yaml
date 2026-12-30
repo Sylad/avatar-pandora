@@ -677,16 +677,17 @@ lots:
     finished: 2026-11-01
   - id: L58
     title: "Mise à jour mensuelle des technos et dépendances (D-1 du registre parent) : versions mineures et correctifs, majeures proposées à part ; noter chaque régression trouvée et sa correction"
-    status: done
+    status: todo
     estimate: 0.5
     every: 30
     delivered: { date: 2026-11-17, sha: bbabb22cffdf30fd88226d2519dfa6accf1af28f }
     created: 2026-11-16
     started: 2026-11-17
     review: { date: 2026-12-30, verdict: "conforme : contrôle mécanique 9eeb9d81637c84b12bb80b4bf74ca349db8ac956 (.cadence/revues/avatar-pandora-L58.md), reporté sur main 0e0575c", commit: 0e0575cfb9ae1c4cb4ad5e0521ed1e56df61a879, time: "17:10", instant: "2026-12-30T16:10:43.113Z" }
-    finished: 2026-11-17
     prior_reviews:
       - { date: 2026-11-17, verdict: "conforme : 0 bloquant ; aucune majeure directe ; override vite ^7.3.8 compris par npm 10.9 de Cloudflare ; 242 tests, 0 sauté ; non vérifié : build Cloudflare Pages, npm audit", commit: 97473b1f498a89528d73b8db574fa99987449dc8 }
+    notes:
+      - { date: 2026-12-30, text: "rouvert (était done) : maintenance : porte rouge ou faille sans correctif automatique" }
   - id: L59
     title: "Astro 6 → 7 (avec @astrojs/mdx 8 et @astrojs/react 7) : seule voie pour fermer les 4 failles restantes ; revoir l'override qui force Vite 7 ; retirer @cloudflare/workers-types (plus de Function depuis le 01-10) — proposé par L58 le 17-11"
     status: done
