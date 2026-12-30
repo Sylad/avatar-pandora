@@ -8,10 +8,12 @@ export const SHY = '\u00AD';
 export const PAGES = ['/langue/', '/about/', '/404.html', '/nouveautes/', '/plan-de-travail/', '/videos/', '/'];
 export const TITLES = ['h1', 'h2', 'h3', '.about-site .block.font-display', '.channel-link__name', '.channel-card__name'];
 
-// Les fiches des 7 sections du codex, lues dans frontend/dist.
 const CODEX_SECTIONS = ['pandora', 'clans', 'bestiaire', 'flore', 'personnages', 'films', 'engins'];
 export const CODEX = CODEX_SECTIONS.map((s) => `/${s}/`);
-export const FICHES = CODEX_SECTIONS.flatMap((s) => readdirSync(DIST + s, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `/${s}/${d.name}/`));
+
+// Les fiches des 7 sections du codex, lues dans le site construit À L'APPEL (L92) : lues à l'import, elles faisaient
+// planter tout test qui importe ce module avant le build, même sans navigateur. Site absent = erreur, jamais une liste vide.
+export const fichePages = () => CODEX_SECTIONS.flatMap((s) => readdirSync(DIST + s, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `/${s}/${d.name}/`));
 
 // Taille du texte posée sur la page (facteur de la taille de base), lue une fois la mise en page stable.
 export async function setText(page, factor) {

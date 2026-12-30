@@ -7,7 +7,7 @@ import { setupBrowser } from './lib/e2e-dist.mjs';
 import { titleLines } from './lib/title-lines.mjs';
 import { wordBreaks } from './lib/word-breaks.mjs';
 import { hyphenRuns } from './lib/hyphen-runs.mjs';
-import { FICHES, cutBoxes, setText, sharedSweep, sideScroll } from './lib/title-sweep.mjs';
+import { cutBoxes, fichePages, setText, sharedSweep, sideScroll } from './lib/title-sweep.mjs';
 import { EXCEPTIONS } from '../frontend/src/lib/title-breaks.ts';
 import { PERSON_NAME_SOURCE } from '../frontend/src/lib/prose-breaks.ts';
 
@@ -75,7 +75,7 @@ const sweep = sharedSweep(async (t) => {
   if (!env) return null;
   const found = { P7: [], P8: [], P9: [], cuts: 0, names: 0, cutLines: 0 };
   const page = await env.browser.newPage({ viewport: { width: 320, height: 900 }, reducedMotion: 'reduce' });
-  for (const path of [...FICHES, '/nouveautes/']) {
+  for (const path of [...fichePages(), '/nouveautes/']) {
     await page.goto(env.base + path, { waitUntil: 'load' });
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 900 });
@@ -97,7 +97,8 @@ const noFault = (list) => assert.deepEqual(list, [], `${list.length} défaut(s) 
 // avec son trait, 3 lettres de chaque côté, et seulement si le mot ne tient pas sur la ligne ; un nom de personne jamais ;
 // aucun mot du texte courant cassé sans trait (césure française du navigateur).
 test('P7 — fiches du codex, 320 et 390 px, texte 125 à 200 % : titres et texte coupés à une syllabe, avec un trait, sans défilement', { timeout: 1_800_000 }, async (t) => {
-  assert.ok(FICHES.length >= 60, `${FICHES.length} fiches seulement dans dist/`);
+  const fiches = fichePages().length;
+  assert.ok(fiches >= 60, `${fiches} fiches seulement dans dist/`);
   const found = await sweep(t);
   if (!found) return;
   assert.ok(found.cuts > 100, `${found.cuts} coupures seulement : la mesure ne voit plus les titres coupés`);
