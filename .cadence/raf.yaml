@@ -1056,11 +1056,14 @@ lots:
     created: 2026-12-30
   - id: L92
     title: "Lot à part de l'arbitrage de L90 (.cadence/revues/avatar-pandora-L90.md) : reprendre les 1 défaut(s) « à suivre » de sa relecture, le lot étant entré sans attendre (D-136)"
-    status: todo
+    status: done
     estimate: 0.3
     created: 2026-12-30
     notes:
       - { date: 2026-12-30, text: "défauts, scénarios et preuves rejouables : /home/sylvain_ladoire/projects/developpeur/.cadence/revues/avatar-pandora-L90.md" }
+    review: { date: 2026-12-30, verdict: "conforme : revue auto 315f6cae9993fee4b88026ce0ea2491eb2c9e736 (.cadence/revues/avatar-pandora-L92.md), reporté sur main b1d0d9b", commit: b1d0d9bfe7e036ffc84d1d780ebeff2cfd220662, time: "19:02", instant: "2026-12-30T18:02:25.372Z" }
+    started: 2026-12-30
+    finished: 2026-12-30
 acknowledged:
   - { sha: cef464dffb920ea7b161b1b0e06fe54d3efbdcc4, subject: "plan: verdicts UX de Sylvain enregistrés, trois bloquants de la revue des Personnages clos", date: 2026-10-10, reason: entretien du plan et régénération des Nouveautés }
   - { sha: 4bc75e983dc5bff0366190611a9c578d4ed071c8, subject: "plan: prototype Pandora vivant clos, cinq idées retenues par Sylvain posées après les images", date: 2026-10-10, reason: entretien du plan et régénération des Nouveautés (fichier désormais déclaré dérivé) }
