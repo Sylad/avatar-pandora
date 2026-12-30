@@ -1034,6 +1034,11 @@ lots:
     review: { date: 2026-12-07, verdict: "conforme : tests seuls (plan-public, plan-steps e2e) + export isPrivateTitle ; porte complète verte à 7a22141", commit: 7a221415ec11d1bcdaec33c2ccd1c4181e6b0b8b }
     started: 2026-12-07
     finished: 2026-12-07
+  - id: L90
+    title: "La porte de tests dure 20 min pour un site statique : la ramener sous 8 min sans perdre un contrôle utile (D-135)"
+    status: todo
+    estimate: 1
+    created: 2026-12-30
 acknowledged:
   - { sha: cef464dffb920ea7b161b1b0e06fe54d3efbdcc4, subject: "plan: verdicts UX de Sylvain enregistrés, trois bloquants de la revue des Personnages clos", date: 2026-10-10, reason: entretien du plan et régénération des Nouveautés }
   - { sha: 4bc75e983dc5bff0366190611a9c578d4ed071c8, subject: "plan: prototype Pandora vivant clos, cinq idées retenues par Sylvain posées après les images", date: 2026-10-10, reason: entretien du plan et régénération des Nouveautés (fichier désormais déclaré dérivé) }
