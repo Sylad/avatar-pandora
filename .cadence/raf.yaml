@@ -688,6 +688,7 @@ lots:
       - { date: 2026-11-17, verdict: "conforme : 0 bloquant ; aucune majeure directe ; override vite ^7.3.8 compris par npm 10.9 de Cloudflare ; 242 tests, 0 sauté ; non vérifié : build Cloudflare Pages, npm audit", commit: 97473b1f498a89528d73b8db574fa99987449dc8 }
     notes:
       - { date: 2026-12-30, text: "rouvert (était done) : maintenance : porte rouge ou faille sans correctif automatique" }
+      - { date: 2026-12-30, text: "30-12 : domutils et css-select (hautes) jugés sans effet : outil de construction, absent du site en ligne, aucun correctif accepté par Astro ; relecture le 29-01 (securite/sans-effet.tsv)" }
   - id: L59
     title: "Astro 6 → 7 (avec @astrojs/mdx 8 et @astrojs/react 7) : seule voie pour fermer les 4 failles restantes ; revoir l'override qui force Vite 7 ; retirer @cloudflare/workers-types (plus de Function depuis le 01-10) — proposé par L58 le 17-11"
     status: done
