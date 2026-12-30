@@ -81,6 +81,6 @@
 
 ## Durée de la porte de tests (L90)
 
-- Aucun écran. Workflow : `npm run build` puis `npm run test:scripts` ; suite de 1 545 s avant, 5 à 6 min estimées après (3 travailleurs, fichiers mesurés par lots).
-- Décisions : un navigateur et un serveur par fichier de tests (un seul pour toute la porte est 2,5 fois plus lent : un seul processus graphique) ; page chargée une fois, largeurs et tailles de texte changées dedans ; ambiance WebGL éteinte hors des tests qui la regardent ; aucun contrôle retiré.
+- Aucun écran. Workflow : `npm run build` puis `npm run test:scripts` ; suite de 1 545 s avant (portes précédentes 1 190 à 1 248 s), environ 6 min estimées après (3 travailleurs, fichiers mesurés par lots).
+- Décisions : un navigateur et un serveur par fichier de tests (un seul pour toute la porte est 2,4 fois plus lent : un seul processus graphique) ; page chargée une fois, largeurs et tailles de texte changées dedans ; ambiance WebGL en pause (`paused: true` ; pas le mouvement réduit là où se mesure un débordement : il ôte le bouton de pause) hors des tests qui la regardent ; aucun contrôle retiré.
 - Fichiers : `scripts/lib/e2e-dist.mjs`, `ambience.mjs`, `contrast.mjs`, `title-sweep.mjs` ; P7 à P9 dans `title-breaks-fiches.e2e.test.mjs`, visionneuse des Nouveautés dans `nouveautes-visionneuse.e2e.test.mjs`.

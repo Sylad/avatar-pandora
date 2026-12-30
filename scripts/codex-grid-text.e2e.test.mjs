@@ -55,7 +55,7 @@ const sweep = sharedSweep(async (t) => {
   const env = await setupBrowser(t);
   if (!env) return null;
   const views = new Map();
-  const page = await env.browser.newPage({ viewport: { width: WIDTHS[0], height: 900 }, reducedMotion: 'reduce' });
+  const page = await env.browser.newPage({ viewport: { width: WIDTHS[0], height: 900 }, paused: true });
   for (const path of SECTIONS) {
     await page.goto(env.base + path, { waitUntil: 'load' });
     for (const width of WIDTHS) {
@@ -141,7 +141,7 @@ test('R6 — marges latérales resserrées seulement à 320 px texte 175 et 200 
   assert.deepEqual(failures, [], failures.join('\n'));
 });
 
-test('R2 — le texte grandit, les colonnes diminuent : /bestiaire/ à 1280 et 1440 px', { timeout: 300_000 }, async (t) => {
+test('R2 — le texte grandit, les colonnes diminuent : /bestiaire/ à 1280 et 1440 px', { timeout: 120_000 }, async (t) => {
   const view = await sweep(t);
   if (!view) return;
   for (const width of [1280, 1440]) {
@@ -157,7 +157,7 @@ test('R2 — le texte grandit, les colonnes diminuent : /bestiaire/ à 1280 et 1
   }
 });
 
-test('R3 — texte 100 % : mêmes colonnes qu’avant L70 à 1024, 1280 et 1440 px', { timeout: 300_000 }, async (t) => {
+test('R3 — texte 100 % : mêmes colonnes qu’avant L70 à 1024, 1280 et 1440 px', { timeout: 180_000 }, async (t) => {
   const view = await sweep(t);
   if (!view) return;
   // Mesurées avant L70 (md:grid-cols-2 xl:grid-cols-3 gap-5, barre latérale de 20 rem).

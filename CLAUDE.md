@@ -165,12 +165,14 @@ fiches = leur `summary`, index, méta et 404 = texte dédié ; `lib/meta-descrip
 `scripts/meta-description.test.mjs` (aucun doublon, ≤ 160, cohérente avec le résumé ou le titre).
 `EYWA_E2E_SHOTS=<dossier>` enregistre des captures de /nouveautes/ à 1440, 390 et 320 px.
 
-Durée de la porte (L90, 30-12-2026) : suite de 1 545 s avant (3 travailleurs, 3 670 s cumulées) ; après, environ 930 s cumulées, soit
-5 à 6 min estimées build compris (fichiers mesurés par lots, pas encore la porte d'un seul tenant), pour une cible de 8 min. Pour la tenir : `setupBrowser` donne un navigateur et un serveur par FICHIER, jamais
+Durée de la porte (L90, 30-12-2026) : suite de 1 545 s avant (machine chargée ; portes précédentes 1 190 à 1 248 s ; 3 travailleurs, 3 670 s cumulées) ; après, environ 1 050 s cumulées, soit
+environ 6 min estimées build compris (fichiers mesurés par lots, pas encore la porte d'un seul tenant), pour une cible de 8 min. Pour la tenir : `setupBrowser` donne un navigateur et un serveur par FICHIER, jamais
 un par test ni un seul pour toute la porte (mesuré : 76 s contre 31 s, tout le WebGL passe alors par un seul processus graphique) ;
 un balayage charge la page UNE fois et change largeur et texte dedans (`setText`, `sharedSweep` de `lib/title-sweep.mjs`) ;
-transitions menées à leur fin (`finishTransitions` de `lib/ambience.mjs`), pas attendues ; ambiance WebGL éteinte (`reducedMotion: 'reduce'`
-ou `pauseAmbience`) quand le test ne la regarde pas, jamais pour un contraste ; plusieurs textes par capture (`lib/contrast.mjs`) ;
+transitions menées à leur fin (`finishTransitions` de `lib/ambience.mjs`), pas attendues ; ambiance WebGL en pause (option `paused: true`
+de `newPage`/`newContext`, le réglage du bouton) quand le test ne la regarde pas, jamais pour un contraste, et jamais
+`reducedMotion: 'reduce'` là où se mesurent un débordement ou des boutons : le bouton de pause y disparaît (permis, et moins cher, là où seuls
+des mots ou la visionneuse sont lus) ; plusieurs textes par capture (`lib/contrast.mjs`) ;
 ce qui se lit dans `dist/` se lit sans navigateur.
 
 ⚠ ClientRouter : un script `is:inline` identique sur toutes les pages ne s'exécute qu'au premier

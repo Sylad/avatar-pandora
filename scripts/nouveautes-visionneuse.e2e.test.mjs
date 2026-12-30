@@ -1,7 +1,8 @@
 // L51, L53 — visionneuse des captures de /nouveautes/ : légende entière, image jamais effondrée. Sorti de
 // nouveautes-page.e2e.test.mjs par L90. R2, R6, R7 et R8 ouvrent TOUTES les captures, l'une après l'autre dans la même
-// page (`eachCapture`). Pages en mouvement réduit : l'ambiance WebGL ne tourne pas derrière la visionneuse, qui n'a
-// elle-même aucune règle de mouvement. Lit frontend/dist (lancer `npm run build` avant) ; skip sans playwright-core.
+// page (`eachCapture`). Mouvement réduit : rien ne se calcule derrière la visionneuse, qui n'a aucune règle
+// de mouvement et cache les seuls boutons qu'il change.
+// Lit frontend/dist (lancer `npm run build` avant) ; skip sans playwright-core.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nextFrames, setupBrowser } from './lib/e2e-dist.mjs';

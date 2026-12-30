@@ -11,7 +11,7 @@ test('bandeau de section : aucun texte rogné de 320 à 1440 px, ratio 16:10 (21
   const env = await setupBrowser(t);
   if (!env) return;
   const failures = [];
-  const page = await env.browser.newPage({ viewport: { width: 320, height: 700 }, reducedMotion: 'reduce' });
+  const page = await env.browser.newPage({ viewport: { width: 320, height: 700 }, paused: true });
   for (const path of PAGES) {
     await page.goto(`${env.base}${path}`, { waitUntil: 'load' }); // une fois par page, redimensionnée ensuite (L90)
     await page.evaluate(() => document.fonts.ready);

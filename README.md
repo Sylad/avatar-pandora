@@ -82,7 +82,7 @@ cd frontend && npm run build   # 87 pages (dont 404.html)
 npm run test:scripts           # node --test ../scripts/*.test.mjs, CADENCE_TEST_WORKERS fichiers à la fois (4 par défaut)
 ```
 
-Build et tests : 5 à 6 min estimées à 3 travailleurs (26 min avant le lot L90) ; les règles qui tiennent cette durée sont dans `CLAUDE.md`, section « Tests ».
+Build et tests : environ 6 min estimées à 3 travailleurs (environ 20 min avant le lot L90) ; les règles qui tiennent cette durée sont dans `CLAUDE.md`, section « Tests ».
 
 ## Build & déploiement
 

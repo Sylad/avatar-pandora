@@ -6,6 +6,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { after } from 'node:test';
+import { pauseAmbience } from './ambience.mjs';
 
 export const DIST = fileURLToPath(new URL('../../frontend/dist/', import.meta.url));
 
@@ -120,8 +121,10 @@ export async function setupBrowser(t, { scrollbars = false } = {}) {
   // Délais par défaut de Playwright (30 s) relevés (L68) : ce sont des garde-fous contre un blocage, pas une exigence.
   // Sous charge 40-70 (autres runs sur Big-Blue), un `goto` jusqu'à `load` ou une action dont Playwright attend la
   // stabilité sur deux images dépassait 30 s sans aucun défaut de la page ; le délai du test borne toujours l'ensemble.
-  const newContext = async (options) => {
+  // `paused: true` : ambiance du site en pause (L90), rien d'autre ne change à l'écran.
+  const newContext = async ({ paused = false, ...options } = {}) => {
     const context = await browser.newContext(options);
+    if (paused) await pauseAmbience(context);
     contexts.push(context);
     context.setDefaultTimeout(120_000);
     context.setDefaultNavigationTimeout(180_000);

@@ -62,8 +62,8 @@ async function enter(page, state, sel, [width, height]) {
     await linkOf(page, sel).focus();
   }
   // Au survol et au repos, les particules rejoignent (ou quittent) le pointeur peu à peu : une vraie durée, à attendre. Au
-  // focus, le pointeur n'a pas bougé depuis le libellé d'avant : deux images suffisent.
-  if (state === 'focus') await nextFrames(page);
+  // focus, il n'a bougé que pour le premier libellé, mesuré juste après le survol : ensuite, deux images suffisent.
+  if (state === 'focus' && sel !== LABELS[0]) await nextFrames(page);
   else await page.waitForTimeout(400);
   await finishTransitions(page); // couleurs (300 ms)
   await freeze(page);

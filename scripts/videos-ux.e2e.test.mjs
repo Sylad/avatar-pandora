@@ -7,11 +7,11 @@ import { setupBrowser } from './lib/e2e-dist.mjs';
 const settleAll = (page) => page.evaluate(() => Promise.all(document.getAnimations()
   .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))));
 
-// Sans l'ambiance (mouvement réduit, L90), sauf pour le contraste (R8) : le texte y est posé sur les particules.
-async function open(t, width = 1440, reducedMotion = 'reduce') {
+// Ambiance en pause (L90), sauf pour le contraste (R8) : le texte y est posé sur les particules.
+async function open(t, width = 1440, paused = true) {
   const env = await setupBrowser(t);
   if (!env) return null;
-  const page = await env.browser.newPage({ viewport: { width, height: 900 }, reducedMotion });
+  const page = await env.browser.newPage({ viewport: { width, height: 900 }, paused });
   await page.goto(`${env.base}/videos/`, { waitUntil: 'load' });
   return page;
 }
@@ -109,7 +109,7 @@ test('R7 — la carte focalisée au clavier montre un anneau d\'au moins 2 px', 
 // Le texte des cartes est petit (12–14 px) : peu de pixels « pleins », donc la mesure porte sur le
 // FOND derrière la boîte du texte (texte rendu transparent), comparé à la couleur du texte.
 test('R8 — le nom de la chaîne, la description et la langue d\'une carte ou d\'une ligne de la liste complète gardent ≥ 4,5:1 sur le pire pixel de fond (WCAG 1.4.3)', { timeout: 120_000 }, async (t) => {
-  const page = await open(t, 1440, 'no-preference');
+  const page = await open(t, 1440, false);
   if (!page) return;
   await page.evaluate(() => document.fonts.ready);
   for (const sel of ['.video-card__channel', '.video-card__desc', '.video-card__lang', '.channel-card__desc', '.channel-link__desc', '.channel-link__lang']) {
@@ -174,7 +174,7 @@ for (const [width, scale] of R11_CASES) {
   test(`R11 — @${width}px texte ${scale} % : descriptions lisibles en entier et assez larges, aucune pastille rognée (WCAG 1.4.10 / 1.4.4)`, { timeout: 90_000 }, async (t) => {
     const env = await setupBrowser(t);
     if (!env) return;
-    const page = await env.browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    const page = await env.browser.newPage({ viewport: { width, height: 900 }, paused: true });
     if (scale !== 100) {
       await page.addInitScript((s) => {
         document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = `${s}%`; }, { once: true });

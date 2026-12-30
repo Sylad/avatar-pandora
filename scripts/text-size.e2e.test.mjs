@@ -111,7 +111,8 @@ test('R1 — toutes les pages, police du navigateur de 16 à 32 px, largeurs de 
 });
 
 // L90 : chaque page est chargée une fois par réglage de police, puis la fenêtre change de largeur dedans (~400 chargements
-// au lieu de ~2 000). Mouvement réduit : l'ambiance WebGL ne tourne pas, aucune règle de mouvement réduit ne touche le texte.
+// au lieu de ~2 000). Le débordement se mesure ambiance en pause, jamais en mouvement réduit : le bouton de pause y disparaît, et son
+// débordement n'était plus vu (relecture de L90).
 async function eachWidth(page, base, widths, height, check) {
   for (const path of ALL_PAGES) {
     await page.goto(base + path, { waitUntil: 'load' });
@@ -124,7 +125,7 @@ async function eachWidth(page, base, widths, height, check) {
 }
 
 async function checkFontSize(env, px) {
-  const page = await pageWithDefaultFontSize(env, px, { reducedMotion: 'reduce' });
+  const page = await pageWithDefaultFontSize(env, px, { paused: true });
   const out = [];
   await eachWidth(page, env.base, WIDTHS, 800, async (path, width) => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -254,6 +255,7 @@ test(`R1 — réglage par défaut, 320 à 414 px${scrollbars ? ', barre de défi
   const env = await setupBrowser(t, { scrollbars });
   if (!env) return;
   assert.ok(ALL_PAGES.length >= 81, `${ALL_PAGES.length} pages construites trouvées dans dist/ (81 attendues)`);
+  // Mouvement réduit : seuls les mots sont lus ici, et aucune règle de mouvement réduit ne touche la place du texte.
   const page = await env.browser.newPage({ viewport: { width: 320, height: 568 }, reducedMotion: 'reduce' });
   const failures = [];
   await eachWidth(page, env.base, DEFAULT_WIDTHS, 568, async (path, width) => {

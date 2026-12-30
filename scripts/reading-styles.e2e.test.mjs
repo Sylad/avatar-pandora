@@ -44,7 +44,7 @@ function longestLines() {
 test('R1 — toutes les fiches @1440px : colonne du corps ≤ 28,5 em, intertitres ≥ 1,15× le corps et en cyan Eywa', { timeout: 300_000 }, async (t) => {
   const env = await setupBrowser(t);
   if (!env) return;
-  const page = await env.browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const page = await env.browser.newPage({ viewport: { width: 1440, height: 900 }, paused: true });
   const urls = fiches();
   assert.ok(urls.length >= 60, `fiches trouvées : ${urls.length}`);
   let h2Seen = 0;
@@ -76,7 +76,7 @@ for (const width of [1440, 390]) {
   test(`R2 — fiches Ikran, Eywa, Hometree @${width}px : aucune ligne du corps au-delà de 80 caractères (WCAG 1.4.8), pas de défilement horizontal`, { timeout: 120_000 }, async (t) => {
     const env = await setupBrowser(t);
     if (!env) return;
-    const page = await env.browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    const page = await env.browser.newPage({ viewport: { width, height: 900 }, paused: true });
     for (const url of ['/bestiaire/ikran/', '/pandora/eywa/', '/flore/hometree/']) {
       await page.goto(`${env.base}${url}`, { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);

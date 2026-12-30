@@ -147,7 +147,7 @@ const sweep = sharedSweep(async (t) => {
 });
 const noFault = (list) => assert.deepEqual(list, [], `${list.length} défaut(s) :\n${list.slice(0, 40).join('\n')}`);
 
-test('P1 — 320 et 390 px, texte 125 à 200 % : aucun défilement de côté, titres coupés aux seuls U+00AD, 3 lettres, 2 traits de suite au plus', { timeout: 1_200_000 }, async (t) => {
+test('P1 — 320 et 390 px, texte 125 à 200 % : aucun défilement de côté, titres coupés aux seuls U+00AD, 3 lettres, 2 traits de suite au plus', { timeout: 900_000 }, async (t) => {
   const found = await sweep(t);
   if (!found) return;
   assert.ok(found.cuts > 40, `${found.cuts} coupures seulement : la mesure ne voit plus les titres coupés`);
@@ -230,7 +230,7 @@ test('P3 — texte 100 %, 390 à 1440 px : aucun titre coupé, aucun mot en boî
 // Revue UX r2 de L73, m3 : sur /about/, « refactoringui », « Finance » et « COMMUNAUTÉ » sortaient de leur carte de 1 à
 // 31 px entre 145 et 200 % de texte, de 320 à 430 px, sans que la page défile (le contenu de la carte débordait dans la
 // marge). Mesuré ici : le bord droit de chaque ligne de texte contre le bord intérieur de sa carte.
-test('P4 — 320 à 768 px, texte 100 à 200 % par pas de 5 : aucune page ne défile de côté, texte d’À propos dans sa carte', { timeout: 1_200_000 }, async (t) => {
+test('P4 — 320 à 768 px, texte 100 à 200 % par pas de 5 : aucune page ne défile de côté, texte d’À propos dans sa carte', { timeout: 900_000 }, async (t) => {
   const found = await sweep(t);
   if (!found) return;
   assert.ok(found.measured > 1000, `${found.measured} lignes de texte mesurées dans les cartes d'À propos seulement`);

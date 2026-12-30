@@ -107,14 +107,14 @@ test('P7 — fiches du codex, 320 et 390 px, texte 125 à 200 % : titres et text
 // L74 r1 (revue UX, M1) : la césure du navigateur coupait les noms de personnes du texte courant — 313 fois dans les
 // fiches (« Qua-ritch », « Ney-tiri ») et 6 sur /nouveautes/, dont l'entrée L74 qui dit le contraire (« Ron-gloa », 320 px
 // texte 200 %). Chaque occurrence d'un nom de PERSON_NAMES dans <main> doit tenir sur une seule ligne.
-test('P8 — fiches et /nouveautes/, 320 et 390 px, texte 150 à 200 % : aucun nom de personne coupé', { timeout: 1_800_000 }, async (t) => {
+test('P8 — fiches et /nouveautes/, 320 et 390 px, texte 150 à 200 % : aucun nom de personne coupé', { timeout: 1_200_000 }, async (t) => {
   const found = await sweep(t);
   if (!found) return;
   assert.ok(found.names > 1000, `${found.names} noms seulement : la mesure ne les voit plus`);
   noFault(found.P8);
 });
 
-test('P9 — fiches et /nouveautes/, 320 et 390 px, texte 125 à 200 % : au plus 3 lignes de suite finies par une coupure, sans défilement', { timeout: 1_800_000 }, async (t) => {
+test('P9 — fiches et /nouveautes/, 320 et 390 px, texte 125 à 200 % : au plus 3 lignes de suite finies par une coupure, sans défilement', { timeout: 1_200_000 }, async (t) => {
   const found = await sweep(t);
   if (!found) return;
   // Mesure vivante : des milliers de lignes finies par une coupure sur ces 552 vues (5 300 environ au réglage de L77).

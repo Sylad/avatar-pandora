@@ -78,7 +78,7 @@ test('T1b — aucune fiche ni carte ne montre d\'astérisque de Markdown dans un
 test('T2 — la lueur d\'un terme du lore ne s\'allume jamais au milieu d\'un mot (« Pandorapedia »)', { timeout: 300_000 }, async (t) => {
   const env = await setupBrowser(t);
   if (!env) return;
-  const page = await env.browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  const page = await env.browser.newPage({ viewport: { width: 1280, height: 900 }, paused: true });
   let terms = 0;
   let pedia = 0;
   for (const url of fiches()) {

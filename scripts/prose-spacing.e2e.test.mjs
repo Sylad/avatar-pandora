@@ -20,7 +20,7 @@ function fiches() {
 test('R1 — toutes les fiches : chaque paragraphe du corps garde une marge basse d\'au moins 0,75 em (mur de texte à 390 px)', { timeout: 300_000 }, async (t) => {
   const env = await setupBrowser(t);
   if (!env) return;
-  const page = await env.browser.newPage({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce' });
+  const page = await env.browser.newPage({ viewport: { width: 390, height: 800 }, paused: true });
   const urls = fiches();
   assert.ok(urls.length >= 60, `fiches trouvées : ${urls.length}`);
   for (const url of urls) {
@@ -39,7 +39,7 @@ for (const width of [1440, 390]) {
   test(`R2 — fiche Flore Hometree @${width}px : deux paragraphes voisins sont séparés par un vide mesuré d'au moins une demi-ligne`, { timeout: 60_000 }, async (t) => {
     const env = await setupBrowser(t);
     if (!env) return;
-    const page = await env.browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    const page = await env.browser.newPage({ viewport: { width, height: 900 }, paused: true });
     await page.goto(`${env.base}/flore/hometree/`, { waitUntil: 'load' });
     const gaps = await page.evaluate(() => {
       const ps = [...document.querySelectorAll('article .entry-body > p')];

@@ -34,10 +34,15 @@ export async function setText(page, factor) {
 }
 
 // Un balayage partagé par plusieurs tests d'un fichier : joué par le premier qui le demande, relu par les autres. Une
-// erreur du balayage les fait donc tous échouer ; `null` (pas de navigateur) les met tous en « skip ».
+// erreur du balayage les fait donc tous échouer ; `null` (pas de navigateur) les met tous en « skip »
+// (`run` n'a que le `t` du premier : les autres seraient verts sans rien mesurer).
 export function sharedSweep(run) {
   let result;
-  return (t) => (result ??= run(t));
+  return async (t) => {
+    const found = await (result ??= run(t));
+    if (found === null) t.skip('navigateur absent : balayage non joué');
+    return found;
+  };
 }
 
 // Défilement de côté : message, ou null.
