@@ -1,15 +1,15 @@
 {
-  "id": "D-3",
-  "texte": "ok il faudra refaire un tour du site pour mettre les bonnes images dans les bonnes sections avec les copyright",
-  "date": "2026-11-19",
-  "etat": "ouverte",
-  "preuve": null,
-  "lots": [
-    "L63",
-    "L64",
-    "L86"
-  ],
-  "precisions": [
-    "2026-12-02 16 h 05 — L23 livré (125e205) : QA 87/87, 62 fiches avec « © 20th Century Studios » ; 4 fiches sans légende de source → L86 ; sources sans adresse → L84."
-  ]
+ "id": "D-3",
+ "texte": "ok il faudra refaire un tour du site pour mettre les bonnes images dans les bonnes sections avec les copyright",
+ "date": "2026-11-19",
+ "etat": "livrée",
+ "preuve": "2026-12-31 12 h 20 : curl https://avatar-pandora-12q.pages.dev/bestiaire/ikran/ : « © 20th Century Studios » sous les images",
+ "lots": [
+  "L63",
+  "L64",
+  "L86"
+ ],
+ "precisions": [
+  "2026-12-02 16 h 05 — L23 livré (125e205) : QA 87/87, 62 fiches avec « © 20th Century Studios » ; 4 fiches sans légende de source → L86 ; sources sans adresse → L84."
+ ]
 }
